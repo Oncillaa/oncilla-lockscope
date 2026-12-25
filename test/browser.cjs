@@ -1,0 +1,144 @@
+'use strict';
+// Optional real-browser QA. Runtime app itself needs no packages, network or server.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs/promises');
+const path=require('node:path');
+const os=require('node:os');
+const {pathToFileURL}=require('node:url');
+const root=path.join(__dirname,'..');
+const url=pathToFileURL(path.join(root,'dist','LockScope.html')).href;
+const fixture=n=>path.join(root,'examples',n+'.json');
+const synthetic=(pkgs,rootDecl={})=>JSON.stringify({lockfileVersion:3,packages:{'':rootDecl,...pkgs}});
+const simple=(version='1.0.0',extra={})=>({version,...extra});
+const screenshots=process.env.QA_SCREENSHOTS==='1';
+let checks=0;
+function check(name,condition){assert.ok(condition,name);checks++;console.log('PASS',name)}
+async function anyText(page,selector,expected){await page.waitForFunction(({selector,expected})=>document.querySelector(selector)?.textContent.includes(expected),{selector,expected})}
+async function paste(page,slot,text){
+  const box=page.locator('#'+slot+'PasteBox');if(!(await box.isVisible()))await page.locator('#'+slot+'PasteToggle').click();
+  await page.locator('#'+slot+'Paste').fill(text);await page.locator('#'+slot+'Apply').click()
+}
+async function visible(page,id){return page.locator('#'+id).isVisible()}
+async function overflow(page){return page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)}
+async function take(page,filename){if(screenshots)await page.screenshot({path:path.join(root,'docs',filename)})}
+(async()=>{
+  const launch={headless:true,args:['--no-sandbox']};if(process.env.CHROMIUM_PATH)launch.executablePath=process.env.CHROMIUM_PATH;
+  const browser=await chromium.launch(launch);
+  console.log('Chromium',browser.version());
+  let errors=[],network=[];
+  const ctx=await browser.newContext({viewport:{width:1440,height:1000},acceptDownloads:true});
+  await ctx.setOffline(true);
+  ctx.on('request',r=>{if(/^https?:/i.test(r.url()))network.push(r.url())});
+  const page=await ctx.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+  await page.goto(url);
+  check('desktop: standalone file runs offline and shows demo',await visible(page,'reportBody')&&(await page.locator('#reportBadge').innerText()).includes('ДЕМО'));
+  check('desktop: exact fixture counts', (await page.locator('#reviewCount').innerText())==='9'&&(await page.locator('#rows button').count())===13);
+  check('desktop: no horizontal overflow',!(await overflow(page)));
+  await take(page,'desktop.png');
+  await page.locator('#result').scrollIntoViewIfNeeded();
+  await page.evaluate(()=>window.scrollTo(0,document.querySelector('.report-head').getBoundingClientRect().top+scrollY-80));
+  await page.waitForTimeout(150);
+  await take(page,'desktop-review.png');
+  await page.locator('[data-severity="review"]').click();
+  check('review filter',await page.locator('#rows button').count()===9);
+  await page.locator('[data-severity="info"]').click();
+  check('info filter',await page.locator('#rows button').count()===4);
+  await page.locator('[data-severity="all"]').click();
+  await page.locator('#search').fill('tiny-cache');
+  check('package search',await page.locator('#rows button').count()===1);
+  await page.locator('#rows button').first().click();
+  check('selected source/integrity evidence visible', (await page.locator('#detail').innerText()).includes('Integrity изменился при той же версии'));
+  await page.locator('#search').fill('');
+  await page.locator('#typeFilter').selectOption('declaration');
+  check('declaration filter',await page.locator('#rows button').count()===4);
+  await page.locator('#typeFilter').selectOption('all');
+  await page.locator('#scopeFilter').selectOption('workspace-direct');
+  check('workspace location scope',await page.locator('#rows button').count()===1);
+  await page.locator('#scopeFilter').selectOption('all');
+  await page.locator('#rows button').first().focus();
+  await page.keyboard.press('Enter');
+  check('keyboard change inspection retains focus',await page.evaluate(()=>document.activeElement?.classList.contains('change-row')));
+  await page.locator('#langEn').click();
+  check('EN translation on toggling',await page.locator('html').getAttribute('lang')==='en'&&(await page.locator('#reportBadge').innerText()).includes('SYNTHETIC'));
+  check('English details translated', (await page.locator('#detail').innerText()).includes('Major number changed'));
+  await page.locator('#langRu').click();
+  const temp=await fs.mkdtemp(path.join(os.tmpdir(),'lockscope-test-'));
+  let downloadPromise=page.waitForEvent('download');await page.locator('#jsonExport').click();let dl=await downloadPromise;
+  await dl.saveAs(path.join(temp,'report.json'));let redacted=JSON.parse(await fs.readFile(path.join(temp,'report.json'),'utf8'));
+  check('real JSON download exact row count',redacted.summary.rows===13&&redacted.rows.length===13);
+  check('default download has no identities, raw resolved or integrity',redacted.privacy==='redacted-locations'&&!JSON.stringify(redacted).includes('node_modules')&&!JSON.stringify(redacted).includes('NOTREALFIXTURE')&&!JSON.stringify(redacted).includes('mirror.invalid'));
+  await page.locator('#includeNames').check();
+  check('identity export warning', (await page.locator('#exportState').innerText()).includes('конфиденциальны'));
+  downloadPromise=page.waitForEvent('download');await page.locator('#mdExport').click();dl=await downloadPromise;
+  await dl.saveAs(path.join(temp,'report.md'));const md=await fs.readFile(path.join(temp,'report.md'),'utf8');
+  check('real Markdown identified export',md.includes('node_modules/@field/renderer')&&!md.includes('registry.npmjs.org')&&!md.includes('NOTREALFIXTURE'));
+  await page.locator('#clear').click();
+  check('clear empty state',!(await visible(page,'reportBody'))&&await visible(page,'noResult')&&(await page.locator('#beforeFilename').innerText()).includes('Не выбран'));
+  await page.locator('#compare').click();
+  check('missing snapshots prevented', (await page.locator('#inputState').innerText()).includes('два корректных'));
+  await page.locator('#beforeFile').setInputFiles(fixture('before'));await anyText(page,'#beforeStatus','Готов');
+  await page.locator('#afterFile').setInputFiles(fixture('after'));await anyText(page,'#afterStatus','Готов');
+  check('real file pickers load both on file origin', (await page.locator('#beforeFilename').innerText())==='before.json'&&(await page.locator('#afterFilename').innerText())==='after.json');
+  await page.locator('#compare').click();
+  check('local files comparison exact counts', (await page.locator('#reviewCount').innerText())==='9'&&(await page.locator('#reportBadge').innerText()).includes('ЛОКАЛЬНЫЕ'));
+  await page.locator('#afterFile').setInputFiles({name:'invalid-encoding.json',mimeType:'application/json',buffer:Buffer.from([0xff,0xff])});await anyText(page,'#inputState','UTF-8');
+  check('invalid UTF-8 upload rejected without stale report', !(await visible(page,'reportBody')));
+  await page.locator('#afterFile').setInputFiles({name:'oversize.json',mimeType:'application/json',buffer:Buffer.alloc(8*1024*1024+1)});
+  await anyText(page,'#inputState','8 МБ');check('oversize file rejected before parsing',!(await visible(page,'reportBody')));
+  await paste(page,'after','{"bad":');
+  check('invalid paste clears stale report', !(await visible(page,'reportBody'))&&(await page.locator('#inputState').innerText()).includes('Некорректный JSON'));
+  await paste(page,'before',synthetic({'node_modules/demo':simple('1.0.0')}));
+  await paste(page,'after',synthetic({'node_modules/demo':simple('1.1.0',{resolved:'https://'+['fixture-user','fixture-password'].join(':')+'@remote.invalid/a?'+['token','TOKEN_SHOULD_NOT_APPEAR'].join('=')+''})}));
+  await page.locator('#compare').click();
+  check('paste comparison flags credential hint without raw string', (await page.locator('#rows button').count())===1&&(await page.locator('#detail').innerText()).includes('Признак данных доступа')&&!(await page.locator('body').innerText()).includes('TOKEN_SHOULD_NOT_APPEAR'));
+  await paste(page,'before',synthetic({}));
+  await paste(page,'after',synthetic({'packages/<img src=x onerror=alert(1)>':{name:'workspace'}}));
+  await page.locator('#compare').click();
+  check('untrusted path remains inert text', !(await page.locator('img').count())&&(await page.locator('#detail').innerText()).includes('<img src=x onerror=alert(1)>'));
+  await page.locator('#clear').click();
+  await paste(page,'before',synthetic({}));
+  const multi=Object.fromEntries(Array.from({length:31},(_,i)=>['node_modules/pkg'+String(i).padStart(2,'0'),{version:'1.0.0'}]));
+  await paste(page,'after',synthetic(multi));await page.locator('#compare').click();
+  check('pagination shows 25 of 31',await page.locator('#rows button').count()===25&&(await page.locator('#pageState').innerText())==='1 / 2');
+  await page.locator('#nextPage').click();check('next page 6 rows',await page.locator('#rows button').count()===6&&(await page.locator('#pageState').innerText())==='2 / 2');
+  await page.locator('#prevPage').click();check('back page restores 25',await page.locator('#rows button').count()===25);
+  await page.locator('#search').fill('no-such-package');check('empty query result',!(await page.locator('#rows button').count())&&(await page.locator('#rows').innerText()).includes('ничего'));
+  await page.locator('#clear').click();
+  const dropText=synthetic({'node_modules/demo':simple()});
+  await page.evaluate(text=>{const dt=new DataTransfer();dt.items.add(new File([text],'dropped.json',{type:'application/json'}));document.querySelector('#beforeDrop').dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}))},dropText);
+  await anyText(page,'#beforeStatus','Готов');check('real UI drop handler accepts one synthetic File', (await page.locator('#beforeFilename').innerText())==='dropped.json');
+  await paste(page,'after',dropText);await page.locator('#compare').click();
+  check('identical tracked snapshot empty state', (await page.locator('#rows').innerText()).includes('Нет изменений'));
+  await page.locator('#loadExample').click();
+  check('demo reload works', (await page.locator('#rows button').count())===13);
+  check('no external HTTP(S) requests in offline context',network.length===0);
+  check('no script or console errors',errors.length===0);
+  await ctx.close();await fs.rm(temp,{recursive:true,force:true});
+  for(const width of [390,320]){
+    let mobileNetwork=[];
+    const c=await browser.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:'reduce'});
+    await c.setOffline(true);c.on('request',r=>{if(/^https?:/i.test(r.url()))mobileNetwork.push(r.url())});
+    const p=await c.newPage();const me=[];p.on('pageerror',e=>me.push(e.message));
+    await p.goto(url);
+    check(width+'px: demo renders', (await p.locator('#reviewCount').innerText())==='9');
+    check(width+'px: no horizontal overflow at top',!(await overflow(p)));
+    if(width===390)await take(p,'mobile.png');
+    await p.locator('#result').scrollIntoViewIfNeeded();
+    await p.evaluate(()=>window.scrollTo(0,document.querySelector('.report-head').getBoundingClientRect().top+scrollY));
+    if(width===390)await take(p,'mobile-review.png');
+    await p.locator('#search').fill('tiny-cache');
+    await p.locator('#rows button').first().click();
+    check(width+'px: touch-visible evidence', (await p.locator('#detail').innerText()).includes('Integrity изменился при той же версии'));
+    check(width+'px: no horizontal overflow after details',!(await overflow(p)));
+    if(width===390){await p.evaluate(()=>document.querySelector('#detail').scrollIntoView({block:'start'}));await take(p,'mobile-detail.png')}
+    await p.locator('#detail .back-row').click();
+    check(width+'px: back to selected location',await p.evaluate(()=>document.activeElement?.classList.contains('change-row')));
+    await p.locator('#langEn').click();
+    check(width+'px: English no overflow',!(await overflow(p)));
+    check(width+'px: no external requests or JS errors',mobileNetwork.length===0&&me.length===0);
+    await c.close();
+  }
+  await browser.close();
+  console.log(checks+' browser checks passed');
+})().catch(err=>{console.error(err);process.exit(1)});

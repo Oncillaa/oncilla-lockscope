@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; media-src 'none'; frame-src 'none'">
+  <title>LockScope • Oncilla</title>
+  <style>/*__CSS__*/</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="mast-inner">
+      <a class="brand" href="#top" aria-label="LockScope">
+        <svg viewBox="0 0 42 42" aria-hidden="true"><rect x="1" y="1" width="40" height="40" rx="8" fill="#111f30" stroke="#334659"/><path d="M12 13h7v7h-7zM23 22h7v7h-7zM26.5 13v5h-5M15.5 29v-5h5" fill="none" stroke="#89c5ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26.5" cy="12.5" r="1.7" fill="#b9ddff"/><circle cx="15.5" cy="29.5" r="1.7" fill="#b9ddff"/></svg>
+        <span><strong>LockScope</strong><small>ONCILLA / DEV TOOLS</small></span>
+      </a>
+      <div class="mast-right">
+        <span class="offline"><i></i><span data-i="offline">ЛОКАЛЬНО</span></span>
+        <button id="langRu" type="button" class="lang active" aria-pressed="true" aria-label="Русский">RU</button>
+        <button id="langEn" type="button" class="lang" aria-pressed="false" aria-label="English">EN</button>
+      </div>
+    </div>
+  </header>
+  <main id="top" class="page">
+    <section class="intro">
+      <div class="intro-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span><span data-i="eyebrow">ПРОВЕРКА ЗАВИСИМОСТЕЙ / 01</span></p>
+        <h1 data-i="headline">Что изменилось<br>в lockfile?</h1>
+        <p class="lede" data-i="lede">Сравни две версии npm lockfile. Отдели обычное обновление от смены источника, целостности и новых установочных скриптов.</p>
+      </div>
+      <div class="intro-aside">
+        <div class="intro-marker">NPM <span>v2 · v3</span></div>
+        <div class="aside-diagram" aria-hidden="true">
+          <div class="diagram-file"><b>{</b><i></i><i></i><i></i><b>}</b></div>
+          <div class="diagram-link"><span></span><i></i><span></span></div>
+          <div class="diagram-result"><i></i><i></i><i></i></div>
+        </div>
+        <p data-i="introPrivacy">Файлы остаются на устройстве. Без аккаунта, API и отправки кода.</p>
+      </div>
+    </section>
+
+    <section class="input-section" aria-labelledby="inputTitle">
+      <div class="section-head">
+        <div><p class="section-num">01 / INPUT</p><h2 id="inputTitle" data-i="snapshots">Два снимка</h2></div>
+        <div class="section-tools"><button id="loadExample" class="btn quiet" type="button" data-i="example">Демо</button><button id="clear" class="btn quiet" type="button" data-i="clear">Очистить</button></div>
+      </div>
+      <div class="snapshot-pair">
+        <div class="snapshot" data-slot="before" id="beforeDrop">
+          <div class="snapshot-top"><span class="snapshot-index">A</span><div><h3 data-i="before">До</h3><span data-i="beforeDesc">Базовый снимок</span></div><span class="fileStatus" id="beforeStatus"></span></div>
+          <p class="filename" id="beforeFilename" data-i="none">Не выбран файл</p>
+          <div class="file-actions">
+            <label class="btn file-btn" for="beforeFile"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5.5h5l2 2h7v8.5H3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span data-i="selectFile">Выбрать файл</span></label>
+            <input id="beforeFile" class="file-input" type="file" accept=".json,application/json,text/plain">
+            <button type="button" id="beforePasteToggle" class="btn link-btn" aria-expanded="false" aria-controls="beforePasteBox" data-i="paste">Вставить JSON</button>
+          </div>
+          <div class="paste-box" id="beforePasteBox" hidden><label class="sr-only" for="beforePaste" data-i="pasteLabel">Текст lockfile</label><textarea id="beforePaste" spellcheck="false" rows="6" placeholder="{ &quot;lockfileVersion&quot;: 3, &quot;packages&quot;: … }"></textarea><button type="button" class="btn quiet apply-paste" id="beforeApply" data-i="applyPaste">Принять текст</button></div>
+        </div>
+        <span class="snapshot-separator" aria-hidden="true">→</span>
+        <div class="snapshot" data-slot="after" id="afterDrop">
+          <div class="snapshot-top"><span class="snapshot-index after">B</span><div><h3 data-i="after">После</h3><span data-i="afterDesc">Новый снимок</span></div><span class="fileStatus" id="afterStatus"></span></div>
+          <p class="filename" id="afterFilename" data-i="none">Не выбран файл</p>
+          <div class="file-actions">
+            <label class="btn file-btn" for="afterFile"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5.5h5l2 2h7v8.5H3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span data-i="selectFile">Выбрать файл</span></label>
+            <input id="afterFile" class="file-input" type="file" accept=".json,application/json,text/plain">
+            <button type="button" id="afterPasteToggle" class="btn link-btn" aria-expanded="false" aria-controls="afterPasteBox" data-i="paste">Вставить JSON</button>
+          </div>
+          <div class="paste-box" id="afterPasteBox" hidden><label class="sr-only" for="afterPaste" data-i="pasteLabel">Текст lockfile</label><textarea id="afterPaste" spellcheck="false" rows="6" placeholder="{ &quot;lockfileVersion&quot;: 3, &quot;packages&quot;: … }"></textarea><button type="button" class="btn quiet apply-paste" id="afterApply" data-i="applyPaste">Принять текст</button></div>
+        </div>
+      </div>
+      <div class="input-bottom">
+        <p id="inputState" role="status" aria-live="polite"></p>
+        <button class="btn primary" type="button" id="compare"><span data-i="compare">Сравнить снимки</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+    </section>
+
+    <section class="result-section" id="result" aria-labelledby="resultTitle">
+      <div class="section-head report-head">
+        <div><p class="section-num">02 / REVIEW</p><h2 id="resultTitle" data-i="report">Результат проверки</h2></div>
+        <span id="reportBadge" class="report-badge"></span>
+      </div>
+      <div id="noResult" class="no-result" hidden>
+        <span class="empty-icon">∅</span>
+        <p data-i="noResult">Сначала загрузи два снимка и сравни их.</p>
+      </div>
+      <div id="reportBody" hidden>
+        <div class="report-top">
+          <div class="stat-main">
+            <span class="stat-label" data-i="attention">СТОИТ ПРОВЕРИТЬ</span>
+            <div class="main-figure"><strong id="reviewCount">0</strong><span id="allCount"></span></div>
+            <div class="meter" aria-hidden="true"><span id="meterFill"></span></div>
+            <p data-i="attentionNote">Сигналы из метаданных, не вердикт о безопасности.</p>
+          </div>
+          <dl class="stats">
+            <div><dt data-i="changedLocations">Снимки установки</dt><dd id="locationCount"></dd></div>
+            <div><dt data-i="versions">Версии</dt><dd id="versionCount"></dd></div>
+            <div><dt data-i="addedRemoved">Добавлено / удалено</dt><dd id="addedRemovedCount"></dd></div>
+            <div><dt data-i="metadata">Метаданные</dt><dd id="metaCount"></dd></div>
+            <div><dt data-i="rootSpecs">Прямые спецификации</dt><dd id="declCount"></dd></div>
+            <div><dt data-i="workspaces">Workspace-записи</dt><dd id="workCount"></dd></div>
+          </dl>
+        </div>
+        <p class="model-warning" data-i="scopeNote">Одна строка соответствует месту установки или отдельной спецификации корня. Перемещения показаны как добавление и удаление.</p>
+        <div class="filter-head">
+          <div class="severity-tabs" id="severityTabs" role="group" aria-label="Attention">
+            <button type="button" data-severity="all" aria-pressed="true" class="selected"><span data-i="all">Все</span><b id="allFilterCount"></b></button>
+            <button type="button" data-severity="review" aria-pressed="false"><span data-i="review">Проверить</span><b id="reviewFilterCount"></b></button>
+            <button type="button" data-severity="info" aria-pressed="false"><span data-i="info">Инфо</span><b id="infoFilterCount"></b></button>
+          </div>
+          <div class="filter-controls">
+            <label class="search-wrap"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Поиск пакета…" aria-label="Поиск пакета"></label>
+            <label class="sr-only" for="typeFilter" data-i="typeFilter">Тип изменения</label>
+            <select id="typeFilter"></select>
+            <label class="sr-only" for="scopeFilter" data-i="scopeFilter">Область</label>
+            <select id="scopeFilter"></select>
+          </div>
+        </div>
+        <div class="workbench">
+          <div class="rowpane">
+            <div class="list-caption"><span data-i="changes">ИЗМЕНЕНИЯ</span><span id="matchCount"></span></div>
+            <div id="rows" class="rows" aria-label="Changes"></div>
+            <div class="pagination"><button class="btn quiet" type="button" id="prevPage" data-i="prev">Назад</button><span id="pageState"></span><button class="btn quiet" type="button" id="nextPage" data-i="next">Далее</button></div>
+          </div>
+          <div class="detailpane" id="detail" aria-live="polite">
+            <div class="detail-empty"><span>↖</span><p data-i="chooseRow">Выбери изменение, чтобы увидеть причину.</p></div>
+          </div>
+        </div>
+        <section class="export" aria-labelledby="exportTitle">
+          <div><p class="section-num">03 / EXPORT</p><h2 id="exportTitle" data-i="export">Забрать отчёт</h2><p data-i="exportNote">По умолчанию имена и пути скрыты. URL и значения integrity не экспортируются никогда.</p></div>
+          <div class="export-controls"><label class="export-option"><input id="includeNames" type="checkbox"><span data-i="includeNames">Включить имена и пути</span></label><div class="export-buttons"><button type="button" class="btn quiet" id="jsonExport">↓ JSON</button><button type="button" class="btn quiet" id="mdExport">↓ Markdown</button></div><p id="exportState" role="status"></p></div>
+        </section>
+      </div>
+    </section>
+    <footer><span>LOCKSCOPE <b>1.0</b> · ONCILLA</span><span data-i="footer">Не сканирует CVE, не проверяет содержимое пакетов, не запускает npm.</span></footer>
+  </main>
+  <script>/*__CORE__*/</script>
+  <script>/*__SAMPLES__*/</script>
+  <script>/*__APP__*/</script>
+</body>
+</html>

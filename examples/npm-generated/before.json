@@ -1,0 +1,34 @@
+{
+  "name": "synthetic-workshop",
+  "version": "1.0.0",
+  "lockfileVersion": 3,
+  "requires": true,
+  "packages": {
+    "": {
+      "name": "synthetic-workshop",
+      "version": "1.0.0",
+      "workspaces": [
+        "packages/*"
+      ],
+      "dependencies": {
+        "@lockscope/demo": "file:vendor/lockscope-demo-1.0.0.tgz",
+        "local-panel": "*"
+      }
+    },
+    "node_modules/@lockscope/demo": {
+      "version": "1.0.0",
+      "resolved": "file:vendor/lockscope-demo-1.0.0.tgz",
+      "integrity": "sha512-AMhcQP8xrI0lkmqC61+sIEhQnniQ1qwAFSgjMhBi7tn3owe4gteIDldgAeQJ0nz0qqCgPiX50MNOVqjzRNICGA==",
+      "license": "MIT"
+    },
+    "node_modules/local-panel": {
+      "resolved": "packages/panel",
+      "link": true
+    },
+    "packages/panel": {
+      "name": "local-panel",
+      "version": "1.0.0",
+      "license": "MIT"
+    }
+  }
+}

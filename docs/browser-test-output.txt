@@ -1,0 +1,50 @@
+Chromium 158.0.8127.0
+PASS desktop: standalone file runs offline and shows demo
+PASS desktop: exact fixture counts
+PASS desktop: no horizontal overflow
+PASS review filter
+PASS info filter
+PASS package search
+PASS selected source/integrity evidence visible
+PASS declaration filter
+PASS workspace location scope
+PASS keyboard change inspection retains focus
+PASS EN translation on toggling
+PASS English details translated
+PASS real JSON download exact row count
+PASS default download has no identities, raw resolved or integrity
+PASS identity export warning
+PASS real Markdown identified export
+PASS clear empty state
+PASS missing snapshots prevented
+PASS real file pickers load both on file origin
+PASS local files comparison exact counts
+PASS invalid UTF-8 upload rejected without stale report
+PASS oversize file rejected before parsing
+PASS invalid paste clears stale report
+PASS paste comparison flags credential hint without raw string
+PASS untrusted path remains inert text
+PASS pagination shows 25 of 31
+PASS next page 6 rows
+PASS back page restores 25
+PASS empty query result
+PASS real UI drop handler accepts one synthetic File
+PASS identical tracked snapshot empty state
+PASS demo reload works
+PASS no external HTTP(S) requests in offline context
+PASS no script or console errors
+PASS 390px: demo renders
+PASS 390px: no horizontal overflow at top
+PASS 390px: touch-visible evidence
+PASS 390px: no horizontal overflow after details
+PASS 390px: back to selected location
+PASS 390px: English no overflow
+PASS 390px: no external requests or JS errors
+PASS 320px: demo renders
+PASS 320px: no horizontal overflow at top
+PASS 320px: touch-visible evidence
+PASS 320px: no horizontal overflow after details
+PASS 320px: back to selected location
+PASS 320px: English no overflow
+PASS 320px: no external requests or JS errors
+48 browser checks passed

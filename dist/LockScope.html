@@ -1,0 +1,1122 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; media-src 'none'; frame-src 'none'">
+  <title>LockScope • Oncilla</title>
+  <style>:root {
+  --bg:#0b0f17;--panel:#111823;--panel2:#0e1520;--line:#253243;--line-soft:#202b39;
+  --text:#edf2f8;--muted:#a1afc0;--muted2:#8291a4;--blue:#8bc9ff;--blue2:#2f77b5;
+  --amber:#f0bb73;--badge:#372b22;--green:#9dcda9;--danger:#ffac98;--shadow:0 12px 40px #00000014;
+  --r:11px;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;color:var(--text);background:var(--bg);font:14px/1.5 var(--sans);min-width:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button:disabled,select:disabled{opacity:.42;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,label.file-btn:focus-within,a:focus-visible{
+  outline:2px solid var(--blue);outline-offset:3px
+}
+a{color:inherit;text-decoration:none}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%);border:0}
+.masthead{position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line);background:#0b1019}
+.mast-inner{max-width:1260px;margin:auto;padding:14px 34px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{display:inline-flex;align-items:center;gap:11px;min-width:0}
+.brand svg{height:42px;width:42px;flex-shrink:0}
+.brand strong{display:block;font-size:19px;letter-spacing:-.03em;line-height:1.05;font-weight:680}
+.brand small{display:block;margin-top:5px;font:9px/1.2 var(--mono);letter-spacing:.11em;color:var(--muted2)}
+.mast-right{display:flex;align-items:center;gap:7px}
+.offline{display:flex;align-items:center;gap:7px;font:10px/1.2 var(--mono);letter-spacing:.08em;color:var(--green);margin-right:15px}
+.offline i{height:6px;width:6px;border-radius:100%;background:var(--green);box-shadow:0 0 8px #9dcda94d}
+.lang{padding:7px 10px;border:1px solid transparent;background:transparent;color:var(--muted2);border-radius:5px;font:11px var(--mono)}
+.lang.active{border-color:var(--line);color:var(--text);background:var(--panel)}
+.page{max-width:1260px;margin:auto;padding:0 34px}
+.intro{display:grid;grid-template-columns:1fr .46fr;gap:50px;align-items:end;border-bottom:1px solid var(--line);padding:33px 0 25px}
+.eyebrow,.section-num{margin:0 0 10px;font:10px/1.3 var(--mono);letter-spacing:.14em;color:var(--blue)}
+.eyebrow{display:flex;align-items:center;gap:9px}
+.eyebrow-dot{width:7px;height:7px;border:1px solid var(--blue);transform:rotate(45deg)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(39px,4.7vw,62px);font-weight:620;letter-spacing:-.072em;line-height:.98;max-width:750px;text-wrap:balance}
+.lede{margin-top:14px;color:var(--muted);max-width:650px;font-size:15px;line-height:1.6}
+.intro-aside{border-left:1px solid var(--line);padding:7px 0 3px 24px;min-width:0}
+.intro-marker{font:12px var(--mono);letter-spacing:.08em;color:var(--text);display:flex;gap:12px;align-items:center}
+.intro-marker span{font-size:11px;color:var(--blue)}
+.aside-diagram{height:74px;display:flex;gap:20px;align-items:center;margin:10px 0 6px}
+.diagram-file,.diagram-result{display:flex;flex-direction:column;justify-content:center;gap:5px;width:57px;height:66px;border:1px solid #416079;border-radius:5px;padding:9px;background:#101b28;color:#8abde7;box-shadow:0 0 25px #0e34572a}
+.diagram-file b{font:10px var(--mono);line-height:7px}
+.diagram-file i,.diagram-result i{height:2px;background:#57789c;display:block;width:88%}
+.diagram-file i:nth-of-type(2){width:60%}
+.diagram-result{width:66px}
+.diagram-result i{height:5px;background:#8bc9ff79;width:100%}
+.diagram-result i:nth-child(2){background:#f0bb7388;width:70%}
+.diagram-result i:nth-child(3){width:85%}
+.diagram-link{display:flex;align-items:center;width:76px}
+.diagram-link span{height:1px;flex:1;background:#5c82a6}
+.diagram-link i{width:13px;height:13px;border:1px solid #5c82a6;transform:rotate(45deg)}
+.intro-aside p{max-width:270px;color:var(--muted2);font-size:12px;line-height:1.6}
+.input-section,.result-section{padding:20px 0 24px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-bottom:16px}
+.section-num{color:var(--muted2);margin-bottom:5px}
+h2{font-size:25px;line-height:1.2;letter-spacing:-.035em;font-weight:620}
+.section-tools{display:flex;gap:7px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;border-radius:6px;border:1px solid var(--line);padding:8px 13px;background:#172130;font-size:12px;line-height:18px;font-weight:590;text-align:center;transition:border-color .15s,background .15s;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:#5a7996;background:#1a293a}
+.btn.quiet{background:#101720;color:#b9c9d8}
+.btn.quiet:hover:not(:disabled){background:#182333;color:var(--text)}
+.btn.primary{background:#8ac8ff;color:#081522;border-color:#8ac8ff;font-size:13px;gap:26px;padding:11px 15px}
+.btn.primary:hover:not(:disabled){background:#b4dcff;border-color:#b4dcff}
+.btn svg{width:19px;height:19px;color:var(--blue)}
+.snapshot-pair{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.snapshot{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:16px 19px;min-width:0;box-shadow:var(--shadow);transition:border-color .2s,background .2s}
+.snapshot.dragging{border-color:var(--blue);background:#1b2b3d;outline:1px dashed var(--blue)}
+.snapshot-top{display:flex;align-items:center;gap:12px;min-width:0}
+.snapshot-index{height:36px;width:36px;display:grid;place-items:center;background:#202b3b;border:1px solid #46566b;border-radius:7px;color:#cad9e8;font:19px var(--mono);flex-shrink:0}
+.snapshot-index.after{background:#11283c;border-color:#315980;color:var(--blue)}
+.snapshot h3{font-size:17px;font-weight:650;line-height:1.15}
+.snapshot-top>div>span{display:block;color:var(--muted2);font-size:11px;margin-top:2px}
+.fileStatus{margin-left:auto;color:var(--green);font:10px var(--mono);text-align:right;white-space:normal}
+.filename{margin:13px 0 10px;color:#d4deea;font:12px/1.4 var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:17px}
+.file-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.file-btn{cursor:pointer;background:#172536;border-color:#33465d}
+.file-input{position:absolute;opacity:0;height:1px;width:1px;overflow:hidden}
+.file-input:focus-visible+.btn{outline:2px solid var(--blue)}
+.btn.link-btn{border-color:transparent;background:transparent;color:var(--muted);font-weight:500;min-height:32px;padding:6px 6px}
+.btn.link-btn:hover{color:var(--blue);background:#142031}
+.snapshot-separator{position:absolute;top:67px;left:50%;transform:translateX(-50%);font:19px var(--mono);color:var(--muted2);height:34px;width:34px;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);border-radius:50%}
+.paste-box{margin-top:12px}
+.paste-box textarea{display:block;resize:vertical;min-height:110px;width:100%;border:1px solid var(--line);border-radius:6px;background:#0a1018;padding:10px;font:12px/1.5 var(--mono);color:var(--text);overflow-wrap:anywhere}
+.apply-paste{margin-top:8px}
+.input-bottom{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:15px}
+#inputState{font-size:12px;color:var(--muted);min-height:20px;max-width:780px}
+#inputState.error{color:var(--danger);font-weight:550}
+.report-head{margin-bottom:14px}
+.result-section{border-top:1px solid var(--line)}
+.report-badge{border:1px solid #35495b;border-radius:5px;padding:5px 9px;color:var(--blue);font:10px var(--mono);letter-spacing:.045em}
+.report-top{display:grid;grid-template-columns:1fr 1.65fr;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--panel2)}
+.stat-main{padding:18px 22px;border-right:1px solid var(--line);background:#101922}
+.stat-label{font:10px var(--mono);letter-spacing:.095em;color:var(--amber)}
+.main-figure{display:flex;align-items:baseline;gap:8px;margin:6px 0 12px}
+.main-figure strong{font:500 55px/.98 var(--sans);letter-spacing:-.1em;color:var(--text)}
+.main-figure span{font:13px var(--mono);color:var(--muted2)}
+.meter{height:5px;border-radius:3px;background:#29435c;overflow:hidden;margin:5px 0 9px}
+.meter span{display:block;background:var(--amber);height:100%;width:0}
+.stat-main p{font-size:11px;color:var(--muted2)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
+.stats>div{padding:12px 17px;border-right:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);min-width:0}
+.stats>div:nth-child(3n){border-right:0}
+.stats>div:nth-child(n+4){border-bottom:0}
+.stats dt{font-size:11px;color:var(--muted2);line-height:1.35}
+.stats dd{margin:5px 0 0;font:500 24px/1.2 var(--sans);letter-spacing:-.04em;color:#e3edf8;overflow-wrap:anywhere}
+.model-warning{margin:11px 1px 18px;font-size:11px;color:var(--muted2)}
+.filter-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:11px}
+.severity-tabs{display:flex;align-items:center;gap:3px}
+.severity-tabs button{border:1px solid transparent;background:transparent;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:6px;padding:7px 9px;color:var(--muted);font-size:12px}
+.severity-tabs b{font:11px var(--mono);color:var(--muted2)}
+.severity-tabs button.selected{border-color:#35516b;background:#152337;color:var(--text)}
+.severity-tabs button[data-severity="review"] b{color:var(--amber)}
+.filter-controls{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.search-wrap{display:flex;align-items:center;gap:5px;background:#111923;border:1px solid var(--line);border-radius:6px;min-width:0;padding:0 8px;height:35px}
+.search-wrap span{font-size:20px;line-height:1;color:var(--muted2)}
+.search-wrap input{min-width:0;width:135px;color:var(--text);border:0;background:transparent;padding:7px 1px;outline:none;font-size:12px}
+.search-wrap:focus-within{border-color:var(--blue)}
+select{font-size:11px;line-height:1.2;border:1px solid var(--line);border-radius:6px;background:#101923;padding:9px 7px;min-width:0;min-height:35px;max-width:170px;color:var(--muted)}
+.workbench{display:grid;grid-template-columns:1fr .92fr;gap:19px;align-items:start;margin-top:11px}
+.rowpane{min-width:0}
+.list-caption{display:flex;align-items:center;justify-content:space-between;color:var(--muted2);font:10px/1.2 var(--mono);letter-spacing:.075em;padding:11px 6px}
+.rows{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel2)}
+.change-row{text-align:left;display:grid;grid-template-columns:7px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line-soft);background:transparent;padding:13px 12px;color:var(--text);min-height:68px;cursor:pointer;transition:background .12s}
+.change-row:last-child{border-bottom:0}
+.change-row:hover{background:#172333}
+.change-row.selected{background:#17283b;box-shadow:inset 2px 0 0 var(--blue)}
+.change-dot{height:6px;width:6px;border-radius:1px;background:#6c96bb;transform:rotate(45deg)}
+.change-dot.review{background:var(--amber)}
+.change-title{font-size:13px;line-height:1.2;font-weight:640;overflow-wrap:anywhere}
+.change-subtitle{margin-top:5px;display:flex;align-items:center;gap:7px;font-size:10px;color:var(--muted2);overflow-wrap:anywhere;line-height:1.25}
+.change-subtitle span:nth-child(2){color:#9baec1}
+.change-value{max-width:160px;color:#b7d4ee;font:11px/1.3 var(--mono);text-align:right;overflow-wrap:anywhere}
+.change-value.review{color:var(--amber)}
+.empty-rows{padding:28px 20px;text-align:center;color:var(--muted2)}
+.pagination{display:flex;justify-content:space-between;align-items:center;gap:9px;margin-top:10px}
+.pagination span{font:11px var(--mono);color:var(--muted2)}
+.detailpane{position:sticky;top:84px;min-height:290px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:19px;min-width:0}
+.detail-empty{padding:40px 10px 28px;color:var(--muted2);text-align:center}
+.detail-empty span{font-size:33px;color:#44617f}
+.detail-empty p{margin:12px 0}
+.detail-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.detail-kicker{font:10px/1.4 var(--mono);letter-spacing:.06em;color:#acc6df}
+.detail-sev{font:10px var(--mono);padding:5px 8px;border-radius:4px;background:#1b2c40;color:#a6cbed}
+.detail-sev.review{background:var(--badge);color:var(--amber)}
+.detail-title{margin:14px 0 5px;font-size:24px;font-weight:650;letter-spacing:-.04em;line-height:1.1;overflow-wrap:anywhere}
+.detail-loc{font:11px/1.6 var(--mono);color:var(--muted2);overflow-wrap:anywhere}
+.diff-table{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.diff-side{border:1px solid var(--line-soft);background:#101923;border-radius:7px;padding:11px;min-width:0}
+.diff-side h4{margin:0 0 9px;font:10px var(--mono);color:var(--muted2);letter-spacing:.06em}
+.diff-side dl{margin:0}
+.diff-side dt{color:var(--muted2);font-size:10px;margin-top:8px}
+.diff-side dd{margin:2px 0 0;color:var(--text);font:11px/1.35 var(--mono);overflow-wrap:anywhere}
+.diff-version{font:500 21px/1.1 var(--sans);color:var(--blue);letter-spacing:-.04em;overflow-wrap:anywhere}
+.signal-heading{font:10px var(--mono);color:var(--muted2);letter-spacing:.07em;margin:19px 0 9px}
+.signals{display:flex;flex-direction:column;gap:8px}
+.signal{display:grid;grid-template-columns:9px 1fr;gap:8px;align-items:start;border-top:1px solid var(--line-soft);padding-top:8px}
+.signal span:first-child{width:5px;height:5px;background:#648aaf;border-radius:50%;margin-top:7px}
+.signal.review span:first-child{background:var(--amber)}
+.signal b{font-size:12px;display:block;color:#d4e4f4;font-weight:600;line-height:1.4}
+.signal p{font-size:11px;line-height:1.45;color:var(--muted2);margin-top:2px}
+.detail-note{font-size:11px;color:var(--muted2);margin-top:15px;line-height:1.5}
+.export{border-top:1px solid var(--line);margin-top:30px;padding:20px 0 6px;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:start}
+.export h2{margin-bottom:8px}
+.export>div>p{font-size:12px;color:var(--muted2);line-height:1.5;max-width:470px}
+.export-controls{display:flex;flex-direction:column;align-items:flex-end;gap:9px}
+.export-option{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
+.export-option input{accent-color:var(--blue);width:15px;height:15px}
+.export-buttons{display:flex;gap:7px}
+#exportState{font-size:11px;color:var(--muted2)}
+.no-result{border:1px dashed var(--line);padding:40px 18px;text-align:center;color:var(--muted);border-radius:8px}
+.empty-icon{font:33px var(--mono);color:var(--blue)}
+footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding:20px 0 30px;color:var(--muted2);font-size:11px}
+footer span:first-child{font:10px var(--mono);letter-spacing:.08em}
+footer b{font-weight:normal;color:var(--blue)}
+@media(max-width:850px){
+  .mast-inner,.page{padding-left:22px;padding-right:22px}
+  .intro{gap:25px;grid-template-columns:1fr .42fr}
+  .workbench{grid-template-columns:1fr 1fr;gap:12px}
+  .detailpane{padding:14px}
+  .stats>div{padding:11px}
+}
+@media(max-width:660px){
+  .masthead{position:static}
+  .mast-inner,.page{padding-left:14px;padding-right:14px}
+  .mast-inner{padding-top:10px;padding-bottom:10px}
+  .brand svg{width:34px;height:34px}
+  .brand strong{font-size:17px}
+  .brand small{font-size:8px;letter-spacing:.08em}
+  .offline{display:none}
+  .intro{grid-template-columns:1fr;gap:20px;padding:28px 0 23px}
+  .intro h1{font-size:clamp(37px,10.5vw,57px)}
+  .intro-aside{border-left:0;border-top:1px solid var(--line-soft);padding:11px 0 0;display:grid;grid-template-columns:1fr 1.2fr;align-items:center;gap:2px 8px}
+  .intro-marker{grid-column:1;align-self:start;margin:5px 0 2px;font-size:10px}
+  .aside-diagram{display:none}
+  .intro-aside p{grid-column:2;grid-row:1;font-size:11px;text-align:right}
+  .lede{font-size:13px;margin-top:13px}
+  .input-section,.result-section{padding-top:18px;padding-bottom:22px}
+  h2{font-size:22px}
+  .section-tools{gap:4px}
+  .section-tools .btn{padding:6px 9px}
+  .snapshot-pair{grid-template-columns:1fr;gap:8px}
+  .snapshot-separator{display:none}
+  .snapshot{padding:11px 12px}
+  .snapshot h3{font-size:15px}
+  .snapshot-index{width:30px;height:30px;font-size:15px}
+  .filename{margin:9px 0 6px;font-size:11px}
+  .btn{min-height:37px}
+  .snapshot-top>div>span{font-size:10px}
+  .input-bottom{align-items:stretch;flex-direction:column;gap:7px;margin-top:10px}
+  .btn.primary{width:100%;justify-content:space-between}
+  .report-top{grid-template-columns:1fr}
+  .stat-main{border-right:0;border-bottom:1px solid var(--line);padding:15px}
+  .main-figure strong{font-size:46px}
+  .stats dt{font-size:10px}
+  .stats dd{font-size:20px}
+  .filter-head{gap:9px}
+  .filter-controls{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .search-wrap{grid-column:1/-1}
+  .search-wrap input{width:100%}
+  select{max-width:none;width:100%;font-size:12px}
+  .workbench{display:flex;flex-direction:column;gap:17px}
+  .rowpane,.detailpane{width:100%;min-width:0}
+  .detailpane{position:static}
+  .change-row{min-height:64px;padding:10px 9px;gap:8px}
+  .change-value{max-width:126px}
+  .detail-title{font-size:22px}
+  .export{grid-template-columns:1fr;margin-top:20px;gap:10px}
+  .export-controls{align-items:flex-start}
+  .report-badge{font-size:9px;padding:4px 6px}
+}
+@media(max-width:340px){
+  .mast-inner,.page{padding-left:11px;padding-right:11px}
+  .section-tools .btn{padding-left:6px;padding-right:6px}
+  .stats>div{padding:9px}
+  .change-value{max-width:95px}
+  .file-actions{gap:5px}
+  .intro-aside{grid-template-columns:1fr}
+  .intro-aside p{grid-column:1;grid-row:2;text-align:left;max-width:none}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+.change-copy,.change-title{display:block}
+.snapshot:has(.file-input:focus-visible) .file-btn{outline:2px solid var(--blue);outline-offset:3px}
+.back-row{display:none;margin-top:12px}
+@media(max-width:660px){.back-row{display:inline-flex}}
+
+.btn.primary svg{color:inherit;width:17px;height:17px}
+.edge-change-list{margin:8px 0 0;padding:0;list-style:none;border-top:1px solid var(--line-soft)}
+.edge-change-list li{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:7px;align-items:start;padding:5px 0;border-bottom:1px solid var(--line-soft);font:10px/1.45 var(--mono);color:var(--muted2);overflow-wrap:anywhere}
+.edge-change-list li span:nth-child(2){color:var(--text)}
+.edge-change-list li span:first-child{color:var(--blue)}
+</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="mast-inner">
+      <a class="brand" href="#top" aria-label="LockScope">
+        <svg viewBox="0 0 42 42" aria-hidden="true"><rect x="1" y="1" width="40" height="40" rx="8" fill="#111f30" stroke="#334659"/><path d="M12 13h7v7h-7zM23 22h7v7h-7zM26.5 13v5h-5M15.5 29v-5h5" fill="none" stroke="#89c5ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26.5" cy="12.5" r="1.7" fill="#b9ddff"/><circle cx="15.5" cy="29.5" r="1.7" fill="#b9ddff"/></svg>
+        <span><strong>LockScope</strong><small>ONCILLA / DEV TOOLS</small></span>
+      </a>
+      <div class="mast-right">
+        <span class="offline"><i></i><span data-i="offline">ЛОКАЛЬНО</span></span>
+        <button id="langRu" type="button" class="lang active" aria-pressed="true" aria-label="Русский">RU</button>
+        <button id="langEn" type="button" class="lang" aria-pressed="false" aria-label="English">EN</button>
+      </div>
+    </div>
+  </header>
+  <main id="top" class="page">
+    <section class="intro">
+      <div class="intro-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span><span data-i="eyebrow">ПРОВЕРКА ЗАВИСИМОСТЕЙ / 01</span></p>
+        <h1 data-i="headline">Что изменилось<br>в lockfile?</h1>
+        <p class="lede" data-i="lede">Сравни две версии npm lockfile. Отдели обычное обновление от смены источника, целостности и новых установочных скриптов.</p>
+      </div>
+      <div class="intro-aside">
+        <div class="intro-marker">NPM <span>v2 · v3</span></div>
+        <div class="aside-diagram" aria-hidden="true">
+          <div class="diagram-file"><b>{</b><i></i><i></i><i></i><b>}</b></div>
+          <div class="diagram-link"><span></span><i></i><span></span></div>
+          <div class="diagram-result"><i></i><i></i><i></i></div>
+        </div>
+        <p data-i="introPrivacy">Файлы остаются на устройстве. Без аккаунта, API и отправки кода.</p>
+      </div>
+    </section>
+
+    <section class="input-section" aria-labelledby="inputTitle">
+      <div class="section-head">
+        <div><p class="section-num">01 / INPUT</p><h2 id="inputTitle" data-i="snapshots">Два снимка</h2></div>
+        <div class="section-tools"><button id="loadExample" class="btn quiet" type="button" data-i="example">Демо</button><button id="clear" class="btn quiet" type="button" data-i="clear">Очистить</button></div>
+      </div>
+      <div class="snapshot-pair">
+        <div class="snapshot" data-slot="before" id="beforeDrop">
+          <div class="snapshot-top"><span class="snapshot-index">A</span><div><h3 data-i="before">До</h3><span data-i="beforeDesc">Базовый снимок</span></div><span class="fileStatus" id="beforeStatus"></span></div>
+          <p class="filename" id="beforeFilename" data-i="none">Не выбран файл</p>
+          <div class="file-actions">
+            <label class="btn file-btn" for="beforeFile"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5.5h5l2 2h7v8.5H3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span data-i="selectFile">Выбрать файл</span></label>
+            <input id="beforeFile" class="file-input" type="file" accept=".json,application/json,text/plain">
+            <button type="button" id="beforePasteToggle" class="btn link-btn" aria-expanded="false" aria-controls="beforePasteBox" data-i="paste">Вставить JSON</button>
+          </div>
+          <div class="paste-box" id="beforePasteBox" hidden><label class="sr-only" for="beforePaste" data-i="pasteLabel">Текст lockfile</label><textarea id="beforePaste" spellcheck="false" rows="6" placeholder="{ &quot;lockfileVersion&quot;: 3, &quot;packages&quot;: … }"></textarea><button type="button" class="btn quiet apply-paste" id="beforeApply" data-i="applyPaste">Принять текст</button></div>
+        </div>
+        <span class="snapshot-separator" aria-hidden="true">→</span>
+        <div class="snapshot" data-slot="after" id="afterDrop">
+          <div class="snapshot-top"><span class="snapshot-index after">B</span><div><h3 data-i="after">После</h3><span data-i="afterDesc">Новый снимок</span></div><span class="fileStatus" id="afterStatus"></span></div>
+          <p class="filename" id="afterFilename" data-i="none">Не выбран файл</p>
+          <div class="file-actions">
+            <label class="btn file-btn" for="afterFile"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5.5h5l2 2h7v8.5H3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span data-i="selectFile">Выбрать файл</span></label>
+            <input id="afterFile" class="file-input" type="file" accept=".json,application/json,text/plain">
+            <button type="button" id="afterPasteToggle" class="btn link-btn" aria-expanded="false" aria-controls="afterPasteBox" data-i="paste">Вставить JSON</button>
+          </div>
+          <div class="paste-box" id="afterPasteBox" hidden><label class="sr-only" for="afterPaste" data-i="pasteLabel">Текст lockfile</label><textarea id="afterPaste" spellcheck="false" rows="6" placeholder="{ &quot;lockfileVersion&quot;: 3, &quot;packages&quot;: … }"></textarea><button type="button" class="btn quiet apply-paste" id="afterApply" data-i="applyPaste">Принять текст</button></div>
+        </div>
+      </div>
+      <div class="input-bottom">
+        <p id="inputState" role="status" aria-live="polite"></p>
+        <button class="btn primary" type="button" id="compare"><span data-i="compare">Сравнить снимки</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+    </section>
+
+    <section class="result-section" id="result" aria-labelledby="resultTitle">
+      <div class="section-head report-head">
+        <div><p class="section-num">02 / REVIEW</p><h2 id="resultTitle" data-i="report">Результат проверки</h2></div>
+        <span id="reportBadge" class="report-badge"></span>
+      </div>
+      <div id="noResult" class="no-result" hidden>
+        <span class="empty-icon">∅</span>
+        <p data-i="noResult">Сначала загрузи два снимка и сравни их.</p>
+      </div>
+      <div id="reportBody" hidden>
+        <div class="report-top">
+          <div class="stat-main">
+            <span class="stat-label" data-i="attention">СТОИТ ПРОВЕРИТЬ</span>
+            <div class="main-figure"><strong id="reviewCount">0</strong><span id="allCount"></span></div>
+            <div class="meter" aria-hidden="true"><span id="meterFill"></span></div>
+            <p data-i="attentionNote">Сигналы из метаданных, не вердикт о безопасности.</p>
+          </div>
+          <dl class="stats">
+            <div><dt data-i="changedLocations">Снимки установки</dt><dd id="locationCount"></dd></div>
+            <div><dt data-i="versions">Версии</dt><dd id="versionCount"></dd></div>
+            <div><dt data-i="addedRemoved">Добавлено / удалено</dt><dd id="addedRemovedCount"></dd></div>
+            <div><dt data-i="metadata">Метаданные</dt><dd id="metaCount"></dd></div>
+            <div><dt data-i="rootSpecs">Прямые спецификации</dt><dd id="declCount"></dd></div>
+            <div><dt data-i="workspaces">Workspace-записи</dt><dd id="workCount"></dd></div>
+          </dl>
+        </div>
+        <p class="model-warning" data-i="scopeNote">Одна строка соответствует месту установки или отдельной спецификации корня. Перемещения показаны как добавление и удаление.</p>
+        <div class="filter-head">
+          <div class="severity-tabs" id="severityTabs" role="group" aria-label="Attention">
+            <button type="button" data-severity="all" aria-pressed="true" class="selected"><span data-i="all">Все</span><b id="allFilterCount"></b></button>
+            <button type="button" data-severity="review" aria-pressed="false"><span data-i="review">Проверить</span><b id="reviewFilterCount"></b></button>
+            <button type="button" data-severity="info" aria-pressed="false"><span data-i="info">Инфо</span><b id="infoFilterCount"></b></button>
+          </div>
+          <div class="filter-controls">
+            <label class="search-wrap"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Поиск пакета…" aria-label="Поиск пакета"></label>
+            <label class="sr-only" for="typeFilter" data-i="typeFilter">Тип изменения</label>
+            <select id="typeFilter"></select>
+            <label class="sr-only" for="scopeFilter" data-i="scopeFilter">Область</label>
+            <select id="scopeFilter"></select>
+          </div>
+        </div>
+        <div class="workbench">
+          <div class="rowpane">
+            <div class="list-caption"><span data-i="changes">ИЗМЕНЕНИЯ</span><span id="matchCount"></span></div>
+            <div id="rows" class="rows" aria-label="Changes"></div>
+            <div class="pagination"><button class="btn quiet" type="button" id="prevPage" data-i="prev">Назад</button><span id="pageState"></span><button class="btn quiet" type="button" id="nextPage" data-i="next">Далее</button></div>
+          </div>
+          <div class="detailpane" id="detail" aria-live="polite">
+            <div class="detail-empty"><span>↖</span><p data-i="chooseRow">Выбери изменение, чтобы увидеть причину.</p></div>
+          </div>
+        </div>
+        <section class="export" aria-labelledby="exportTitle">
+          <div><p class="section-num">03 / EXPORT</p><h2 id="exportTitle" data-i="export">Забрать отчёт</h2><p data-i="exportNote">По умолчанию имена и пути скрыты. URL и значения integrity не экспортируются никогда.</p></div>
+          <div class="export-controls"><label class="export-option"><input id="includeNames" type="checkbox"><span data-i="includeNames">Включить имена и пути</span></label><div class="export-buttons"><button type="button" class="btn quiet" id="jsonExport">↓ JSON</button><button type="button" class="btn quiet" id="mdExport">↓ Markdown</button></div><p id="exportState" role="status"></p></div>
+        </section>
+      </div>
+    </section>
+    <footer><span>LOCKSCOPE <b>1.0</b> · ONCILLA</span><span data-i="footer">Не сканирует CVE, не проверяет содержимое пакетов, не запускает npm.</span></footer>
+  </main>
+  <script>/* LockScope 1.0 — dependency-free, local npm lockfile comparison. MIT. */
+(function(root,factory){
+  if(typeof module==='object'&&module.exports) module.exports=factory();
+  else root.LockScope=factory();
+})(typeof globalThis!=='undefined'?globalThis:this,function(){
+  'use strict';
+  const MAX_BYTES=8*1024*1024, MAX_ENTRIES=50000;
+  const TYPES=['dependencies','devDependencies','optionalDependencies','peerDependencies'];
+  const FLAGS=['dev','optional','devOptional','peer','inBundle','link','hasInstallScript','hasShrinkwrap'];
+  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+  const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+  const sorted=x=>x.slice().sort((a,b)=>a<b?-1:a>b?1:0);
+  const eq=(a,b)=>a===b;
+  function error(code){const e=new Error(code);e.code=code;throw e}
+  function validRel(p){
+    return typeof p==='string'&&p.length>0&&p.length<=1024&&!p.startsWith('/')&&
+      !p.includes('\\')&&!/[:\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/u.test(p)&&
+      p.split('/').every(x=>x&&x!=='.'&&x!=='..');
+  }
+  function validName(n){return typeof n==='string'&&n.length<=214&&/^(?:@[A-Za-z0-9._~!-]+\/)?[A-Za-z0-9._~!-]+$/.test(n)&&!n.split('/').some(x=>x==='.'||x==='..'||x==='@.')}
+  function semver(s){
+    if(typeof s!=='string'||s.length>180) return null;
+    const m=/^(0|[1-9]\d{0,14})\.(0|[1-9]\d{0,14})\.(0|[1-9]\d{0,14})(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/.exec(s);
+    if(!m)return null;
+    if(m[4]&&m[4].split('.').some(v=>/^0\d+$/.test(v)))return null;
+    return {n:m.slice(1,4).map(Number),pre:m[4]?m[4].split('.'):[],build:m[5]||'',full:s};
+  }
+  function comparePre(a,b){
+    if(!a.length||!b.length) return a.length===b.length?0:(a.length?-1:1);
+    for(let i=0;i<Math.max(a.length,b.length);i++){
+      if(a[i]===undefined)return -1;
+      if(b[i]===undefined)return 1;
+      if(a[i]===b[i])continue;
+      const an=/^\d+$/.test(a[i]),bn=/^\d+$/.test(b[i]);
+      if(an&&bn){if(a[i].length!==b[i].length)return a[i].length>b[i].length?1:-1;return a[i]>b[i]?1:-1}
+      if(an!==bn)return an?-1:1;
+      return a[i]>b[i]?1:-1;
+    } return 0;
+  }
+  function delta(a,b){
+    if(a===b)return {kind:'same',direction:'same'};
+    if(a==null||b==null)return {kind:'other',direction:'unknown'};
+    const x=semver(a),y=semver(b);
+    if(!x||!y)return {kind:'other',direction:'unknown'};
+    for(let i=0;i<3;i++)if(x.n[i]!==y.n[i])return {kind:['major','minor','patch'][i],direction:y.n[i]>x.n[i]?'up':'down'};
+    const d=comparePre(x.pre,y.pre);
+    if(d)return {kind:'pre',direction:d<0?'up':'down'};
+    return {kind:'build',direction:'same'};
+  }
+  function versionLabel(v){
+    if(v==null)return '—';
+    const s=semver(v);return s?s.full:'[non-semver]';
+  }
+  function exportVersion(v){
+    if(v==null||v==='—')return null;
+    const s=semver(v);return s?s.n.join('.')+(s.pre.length?'-[prerelease]':'')+(s.build?'+[build]':''):'[non-semver]';
+  }
+  function specLabel(s){
+    if(typeof s!=='string')return '[non-semver]';
+    if(s==='*'||s==='latest'||semver(s))return s;
+    // Show normal numeric ranges, never a URL, branch, credential, arbitrary spec, or local path.
+    if(s.length<=80&&/^[0-9xXv~^.*<>=| \t-]+$/.test(s)&&/[0-9xX*]/.test(s)) return s;
+    return '[non-semver]';
+  }
+  function source(s,link){
+    if(link)return {type:'workspace-link',credential:false,origin:null};
+    if(s==null||s==='')return {type:'absent',credential:false,origin:null};
+    if(typeof s!=='string')return {type:'unknown',credential:false,origin:null};
+    if(/^(?:file:|link:|workspace:|\.\.?[\\/]|[\\/]|[A-Za-z]:[\\/])/i.test(s))return {type:'local',credential:false,origin:null};
+    const git=/^(?:git(?:\+|:|@)|github:|gitlab:|bitbucket:|ssh:)/i.test(s);
+    let u; try{u=new URL(s.replace(/^git\+/i,''))}catch{}
+    const credential=!!(u&&(u.username||u.password||[...u.searchParams.keys()].some(k=>/token|auth|secret|password|signature|api.?key|credential/i.test(k)))) ||
+      /[?&](?:access_token|token|password|signature|api[_-]?key)=/i.test(s);
+    if(git)return {type:'git',credential,origin:u?.origin??null};
+    if(u?.protocol==='https:')return {type:u.hostname.toLowerCase()==='registry.npmjs.org'&&!u.port&&!credential?'npm-registry':'https-external',credential,origin:u.origin};
+    if(u?.protocol==='http:')return {type:'http',credential,origin:u.origin};
+    return {type:'unknown',credential,origin:null};
+  }
+  function normalizedValue(v){
+    if(v===null||typeof v!=='object')return JSON.stringify(v)??'undefined';
+    if(Array.isArray(v))return '['+v.map(normalizedValue).join(',')+']';
+    return '{'+sorted(Object.keys(v)).map(k=>JSON.stringify(k)+':'+normalizedValue(v[k])).join(',')+'}';
+  }
+  function decls(meta){
+    const map=new Map();
+    for(const kind of TYPES){
+      if(!own(meta,kind))continue;
+      const d=meta[kind]; if(!object(d))error('INVALID_DECLARATION');
+      for(const [name,spec] of Object.entries(d)){
+        if(!validName(name)||typeof spec!=='string'||spec.length>4096)error('INVALID_DECLARATION');
+        if(!map.has(name))map.set(name,new Map());
+        map.get(name).set(kind,spec);
+      }
+    }return map;
+  }
+  function normalizedString(x,k){
+    if(!own(x,k)||x[k]===null)return null;
+    if(typeof x[k]!=='string'||x[k].length>32768)error('INVALID_ENTRY');
+    return x[k]||null;
+  }
+  function booleanField(x,k){
+    if(!own(x,k))return false;
+    if(typeof x[k]!=='boolean')error('INVALID_ENTRY');
+    return x[k];
+  }
+  function normalizeList(x,k){
+    if(!own(x,k))return '[]';
+    if(!Array.isArray(x[k])||x[k].some(v=>typeof v!=='string'||v.length>256))error('INVALID_ENTRY');
+    return JSON.stringify(sorted([...new Set(x[k])]));
+  }
+  function normalizeDependencyMap(x,k){
+    if(!own(x,k))return '{}';
+    const v=x[k];
+    if(!object(v))error('INVALID_DECLARATION');
+    for(const [name,spec] of Object.entries(v))if(!validName(name)||typeof spec!=='string'||spec.length>4096)error('INVALID_DECLARATION');
+    return normalizedValue(v);
+  }
+  function parsePath(p,meta){
+    if(!validRel(p))error('INVALID_PATH');
+    const parts=p.split('/'), at=parts.lastIndexOf('node_modules');
+    if(at<0){
+      const name=validName(meta.name)?meta.name:'[workspace]';
+      return {location:p,name,owner:null,depth:0,isWorkspace:true};
+    }
+    const after=parts.slice(at+1);
+    if(after.length!==1&&!(after.length===2&&after[0].startsWith('@')))error('INVALID_PATH');
+    const name=after.join('/'); if(!validName(name))error('INVALID_PATH');
+    if(after.length===1&&after[0].startsWith('@'))error('INVALID_PATH');
+    const depth=parts.filter(s=>s==='node_modules').length;
+    return {location:p,name,owner:parts.slice(0,at).join('/'),depth,isWorkspace:false};
+  }
+  function parseLock(text){
+    if(typeof text!=='string')error('READ_ERROR');
+    if(text.length>MAX_BYTES||new TextEncoder().encode(text).length>MAX_BYTES)error('TOO_LARGE');
+    let raw;try{raw=JSON.parse(text.replace(/^\uFEFF/,''))}catch{error('INVALID_JSON')}
+    if(!object(raw))error('INVALID_JSON');
+    if(raw.lockfileVersion!==2&&raw.lockfileVersion!==3)error('UNSUPPORTED_VERSION');
+    if(!object(raw.packages))error('NO_PACKAGES');
+    const keys=Object.keys(raw.packages);
+    if(keys.length>MAX_ENTRIES+1)error('TOO_MANY_ENTRIES');
+    if(!own(raw.packages,'')||!object(raw.packages['']))error('NO_ROOT');
+    const rootDecls=decls(raw.packages['']), entries=new Map(), workspaces=new Map();
+    for(const key of keys){
+      if(key==='')continue;
+      const p=raw.packages[key];
+      if(!object(p))error('INVALID_ENTRY');
+      const path=parsePath(key,p);
+      if(path.isWorkspace)workspaces.set(key,decls(p));
+      const flag=Object.fromEntries(FLAGS.map(k=>[k,booleanField(p,k)]));
+      const version=normalizedString(p,'version'),resolved=normalizedString(p,'resolved'),integrity=normalizedString(p,'integrity');
+      const license=normalizedString(p,'license');
+      const deprecated=normalizedString(p,'deprecated');
+      const actualName=normalizedString(p,'name');
+      const engines=own(p,'engines')?p.engines:null;
+      if(engines!==null&&(!object(engines)||Object.entries(engines).some(([k,v])=>k.length>256||typeof v!=='string'||v.length>4096)))error('INVALID_ENTRY');
+      const edge=Object.fromEntries(TYPES.map(k=>[k,normalizeDependencyMap(p,k)]));
+      const platform=Object.fromEntries(['os','cpu','libc'].map(k=>[k,normalizeList(p,k)]));
+      entries.set(key,{
+        ...path,version,resolved,integrity,license,deprecated,actualName,
+        flag,platform,edge,engineNode:engines&&own(engines,'node')?engines.node:null,engineNpm:engines&&own(engines,'npm')?engines.npm:null,
+        source:source(resolved,flag.link),scope:'other'
+      });
+    }
+    for(const p of entries.values()){
+      if(p.isWorkspace)p.scope='workspace';
+      else if(p.owner===''&&rootDecls.has(p.name))p.scope='root-direct';
+      else if(p.owner&&workspaces.has(p.owner)&&workspaces.get(p.owner).has(p.name))p.scope='workspace-direct';
+      else if(p.flag.link)p.scope='workspace-link';
+    }
+    return {lockfileVersion:raw.lockfileVersion,rootDecls,entries,workspaceCount:workspaces.size,
+      locationCount:entries.size-workspaces.size,rootCount:rootDecls.size};
+  }
+  const WATCH=new Set(['version-major','version-downgrade','version-unknown','source-switch','source-external','credential-hint',
+    'integrity-lost','integrity-same-version','integrity-missing','install-script-added','license-changed','engine-changed',
+    'platform-changed','link-changed','alias-changed','decl-kind','decl-nonsemver','decl-added','decl-removed','deprecated-added']);
+  function distinct(a,b){return a!==b}
+  function reasons(a,b,d){
+    const r=[];const add=x=>{if(!r.includes(x))r.push(x)};
+    if(!a){
+      add('location-added');
+      if(b.flag.hasInstallScript)add('install-script-added');
+      if(!b.isWorkspace&&!b.flag.inBundle&&!b.flag.link&&b.source.type!=='npm-registry'&&b.source.type!=='absent')add('source-external');
+      if(!b.isWorkspace&&!b.flag.inBundle&&!b.flag.link&&b.source.type==='npm-registry'&&!b.integrity)add('integrity-missing');
+      if(b.source.credential)add('credential-hint');
+      if(b.deprecated)add('deprecated-added');
+      return r;
+    }
+    if(!b){add('location-removed');return r}
+    if(d.kind!=='same'){
+      add(d.kind==='major'?'version-major':d.kind==='other'?'version-unknown':'version-'+d.kind);
+      if(d.direction==='down')add('version-downgrade');
+    }
+    if(a.resolved!==b.resolved||a.source.type!==b.source.type){
+      if(a.source.type!==b.source.type||a.source.origin!==b.source.origin||a.version===b.version)add('source-switch');
+      else add('source-changed');
+      if(!b.isWorkspace&&!b.flag.inBundle&&!b.flag.link&&!['npm-registry','absent'].includes(b.source.type))add('source-external');
+      if(b.source.credential)add('credential-hint');
+    }
+    if(a.integrity!==b.integrity){
+      if(a.integrity&&!b.integrity)add('integrity-lost');
+      else if(!a.integrity&&b.integrity)add('integrity-added');
+      else if(a.version===b.version)add('integrity-same-version');
+      else add('integrity-changed');
+    }
+    if(a.flag.hasInstallScript!==b.flag.hasInstallScript)add(b.flag.hasInstallScript?'install-script-added':'install-script-removed');
+    if(a.flag.link!==b.flag.link)add('link-changed');
+    if(a.flag.hasShrinkwrap!==b.flag.hasShrinkwrap)add('shrinkwrap-changed');
+    if(['dev','optional','devOptional','peer','inBundle'].some(k=>a.flag[k]!==b.flag[k]))add('flags-changed');
+    if(a.license!==b.license)add('license-changed');
+    if(a.deprecated!==b.deprecated)add(b.deprecated&&!a.deprecated?'deprecated-added':'deprecated-changed');
+    if(a.actualName!==b.actualName)add('alias-changed');
+    if(a.engineNode!==b.engineNode||a.engineNpm!==b.engineNpm)add('engine-changed');
+    if(Object.keys(a.platform).some(k=>a.platform[k]!==b.platform[k]))add('platform-changed');
+    if(TYPES.some(k=>a.edge[k]!==b.edge[k]))add('edges-changed');
+    if(a.scope!==b.scope)add('scope-changed');
+    return r;
+  }
+  function metadataLabel(value){
+    if(value===null)return null;
+    return /^[A-Za-z0-9 .()+_-]{1,120}$/.test(value)?value:'[complex metadata]';
+  }
+  function platformLabels(p){
+    return Object.fromEntries(Object.entries(p).map(([field,value])=>[
+      field,JSON.parse(value).map(v=>/^[!A-Za-z0-9._-]{1,40}$/.test(v)?v:'[complex metadata]')
+    ]));
+  }
+  function edgeCounts(p){
+    return Object.fromEntries(TYPES.map(k=>[k,Object.keys(JSON.parse(p.edge[k])).length]));
+  }
+  function changedEdges(a,b){
+    if(!a||!b)return null;
+    const differences=[];
+    for(const kind of TYPES){
+      const x=JSON.parse(a.edge[kind]),y=JSON.parse(b.edge[kind]);
+      for(const name of sorted([...new Set([...Object.keys(x),...Object.keys(y)])])){
+        if(!own(x,name))differences.push({name,kind,change:'added'});
+        else if(!own(y,name))differences.push({name,kind,change:'removed'});
+        else if(x[name]!==y[name])differences.push({name,kind,change:'modified'});
+      }
+    }
+    return {count:differences.length,items:differences.slice(0,20)};
+  }
+  function side(p){
+    if(!p)return null;
+    return {
+      version:versionLabel(p.version),source:p.source.type,
+      integrity:p.integrity?'present':'absent',script:p.flag.hasInstallScript,
+      license:p.license?'present':'absent',scope:p.scope,
+      flags:FLAGS.filter(k=>p.flag[k]),deprecated:!!p.deprecated,
+      licenseValue:metadataLabel(p.license),packageName:validName(p.actualName)?p.actualName:(p.actualName?'[complex metadata]':null),
+      engines:{node:p.engineNode===null?null:specLabel(p.engineNode),npm:p.engineNpm===null?null:specLabel(p.engineNpm)},
+      platform:platformLabels(p.platform),edgeCounts:edgeCounts(p)
+    };
+  }
+  function declarationSide(m){
+    if(!m)return null;
+    return TYPES.filter(k=>m.has(k)).map(k=>({kind:k,spec:specLabel(m.get(k))}));
+  }
+  function compareLocks(before,after){
+    const rows=[];
+    for(const key of sorted([...new Set([...before.entries.keys(),...after.entries.keys()])])){
+      const a=before.entries.get(key),b=after.entries.get(key),d=a&&b?delta(a.version,b.version):{kind:'same',direction:'same'};
+      const codes=reasons(a,b,d);
+      if(!codes.length)continue;
+      const p=b??a;
+      const scope=[a?.scope,b?.scope].includes('root-direct')?'root-direct':[a?.scope,b?.scope].includes('workspace-direct')?'workspace-direct':p.scope;
+      const type=!a?'added':!b?'removed':d.kind!=='same'?'version':'metadata';
+      rows.push({id:'location:'+key,location:key,name:p.name,depth:p.depth,scope,type,severity:codes.some(x=>WATCH.has(x))?'review':'info',delta:d,before:side(a),after:side(b),codes,edgeChanges:codes.includes('edges-changed')?changedEdges(a,b):null});
+    }
+    for(const name of sorted([...new Set([...before.rootDecls.keys(),...after.rootDecls.keys()])])){
+      const a=before.rootDecls.get(name),b=after.rootDecls.get(name);
+      const codes=[];
+      if(!a)codes.push('decl-added');
+      else if(!b)codes.push('decl-removed');
+      else{
+        const ka=TYPES.filter(k=>a.has(k)),kb=TYPES.filter(k=>b.has(k));
+        const sameKinds=ka.join()===kb.join();
+        if(!sameKinds)codes.push('decl-kind');
+        const commonChanged=TYPES.some(k=>a.has(k)&&b.has(k)&&a.get(k)!==b.get(k));
+        const valuesChanged=JSON.stringify(sorted([...new Set(a.values())]))!==JSON.stringify(sorted([...new Set(b.values())]));
+        if(commonChanged||valuesChanged)codes.push('decl-spec');
+      }
+      if(!codes.length)continue;
+      if(b&&[...b.values()].some(s=>specLabel(s)==='[non-semver]'))codes.push('decl-nonsemver');
+      rows.push({id:'contract:'+name,location:null,name,depth:0,scope:'root-declaration',type:'declaration',
+        severity:codes.some(x=>WATCH.has(x))?'review':'info',delta:{kind:'same',direction:'same'},
+        before:declarationSide(a),after:declarationSide(b),codes});
+    }
+    rows.sort((a,b)=>(a.severity==='review'?0:1)-(b.severity==='review'?0:1)||(a.name<b.name?-1:a.name>b.name?1:0)||(a.id<b.id?-1:a.id>b.id?1:0));
+    const stat={rows:rows.length,review:0,info:0,added:0,removed:0,version:0,metadata:0,declaration:0,rootDirectChanges:0,workspaceRecords:0};
+    for(const row of rows){stat[row.severity]++;stat[row.type]++;if(row.scope==='root-direct')stat.rootDirectChanges++;if(row.scope==='workspace')stat.workspaceRecords++}
+    const snap=x=>({lockfileVersion:x.lockfileVersion,locations:x.locationCount,workspaceRecords:x.workspaceCount,rootDeclarations:x.rootCount});
+    return {schema:1,before:snap(before),after:snap(after),summary:stat,rows};
+  }
+  function compareTexts(a,b){return compareLocks(parseLock(a),parseLock(b))}
+  function exportReport(report,includeNames=false){
+    return {
+      schema:1,tool:'LockScope 1.0',format:'npm-lock-diff',privacy:includeNames?'identified-locations':'redacted-locations',
+      before:report.before,after:report.after,summary:report.summary,
+      limits:['selected-lockfile-metadata-only','no-vulnerability-database','no-package-content-or-integrity-validation','no-dependency-graph-resolution','no-url-or-integrity-value-export'],
+      rows:report.rows.map((r,i)=>{
+        const cv=s=>{
+          if(!s)return null;
+          if(Array.isArray(s))return s.map(x=>({kind:x.kind})); // Do not export even numeric ranges.
+          return {
+            version:exportVersion(s.version),source:s.source,integrity:s.integrity,script:s.script,
+            license:s.license,scope:s.scope,flags:s.flags.slice(),deprecated:s.deprecated,edgeCounts:{...s.edgeCounts}
+          };
+        };
+        return {
+          item:'change-'+String(i+1).padStart(4,'0'),...(includeNames?{name:r.name,location:r.location}:{}),
+          scope:r.scope,type:r.type,severity:r.severity,delta:r.delta,codes:r.codes.slice(),edgeChangeCount:r.edgeChanges?.count??null,before:cv(r.before),after:cv(r.after)
+        }
+      })
+    };
+  }
+  function exportMarkdown(report,includeNames=false){
+    const out=exportReport(report,includeNames), esc=s=>String(s??'').replace(/[<>&|\\`\[\]()*!#]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','|':'&#124;'}[c]??'&#'+c.charCodeAt(0)+';')).replace(/\r?\n/g,' ');
+    const lines=['# LockScope 1.0 — npm lock diff','', 'Privacy: '+out.privacy,'',
+      'Before: '+out.before.locations+' install locations · after: '+out.after.locations,
+      'Changes: '+out.summary.rows+' · Review: '+out.summary.review+' · Info: '+out.summary.info,'',
+      '| Item | Scope | Type | Attention | Before | After | Tracked changes |',
+      '|---|---|---|---|---|---|---|'];
+    for(const r of out.rows){
+      const label=includeNames?r.name+(r.location?' · '+r.location:''):r.item;
+      const describe=v=>{
+        if(v==null)return '—';
+        if(Array.isArray(v))return v.map(x=>x.kind).join(', ');
+        return [v.version??'—',v.source,'integrity '+v.integrity,v.script?'install script':'no install-script flag'].join(' / ');
+      };
+      lines.push('| '+[label,r.scope,r.type,r.severity,describe(r.before),describe(r.after),r.codes.join(', ')].map(esc).join(' | ')+' |');
+    }
+    lines.push('','Signals are metadata evidence, not a vulnerability scan or a validation of installed content. Raw resolved URLs and integrity values are omitted.','');
+    return lines.join('\n');
+  }
+  return {MAX_BYTES,MAX_ENTRIES,parseLock,compareLocks,compareTexts,delta,semver,source,specLabel,exportReport,exportMarkdown,validName};
+});
+</script>
+  <script>window.LOCKSCOPE_EXAMPLES={"before":"{\n  \"name\": \"night-workshop\",\n  \"version\": \"0.8.0\",\n  \"lockfileVersion\": 3,\n  \"requires\": true,\n  \"packages\": {\n    \"\": {\n      \"name\": \"night-workshop\",\n      \"version\": \"0.8.0\",\n      \"dependencies\": {\n        \"@field/renderer\": \"^1.4.0\",\n        \"legacy-translator\": \"0.9.9\",\n        \"tiny-cache\": \"^1.2.0\",\n        \"workshop-module\": \"file:packages/module\"\n      },\n      \"devDependencies\": { \"test-sketch\": \"^3.0.0\" },\n      \"workspaces\": [\"packages/*\"]\n    },\n    \"node_modules/@field/renderer\": {\n      \"version\": \"1.4.3\",\n      \"resolved\": \"https://registry.npmjs.org/@field/renderer/-/renderer-1.4.3.tgz\",\n      \"integrity\": \"sha512-NOTREALFIXTURERENDERER1\",\n      \"license\": \"MIT\",\n      \"dependencies\": { \"paint-math\": \"^2.1.0\", \"micro-color\": \"1.1.0\" }\n    },\n    \"node_modules/@field/renderer/node_modules/micro-color\": {\n      \"version\": \"1.1.0\",\n      \"resolved\": \"https://registry.npmjs.org/micro-color/-/micro-color-1.1.0.tgz\",\n      \"integrity\": \"sha512-NOTREALFIXTURECOLOR11\"\n    },\n    \"node_modules/legacy-translator\": {\n      \"version\": \"0.9.9\",\n      \"resolved\": \"https://registry.npmjs.org/legacy-translator/-/legacy-translator-0.9.9.tgz\",\n      \"integrity\": \"sha512-NOTREALFIXTURELEGACY\",\n      \"license\": \"MIT\"\n    },\n    \"node_modules/tiny-cache\": {\n      \"version\": \"1.2.6\",\n      \"resolved\": \"https://registry.npmjs.org/tiny-cache/-/tiny-cache-1.2.6.tgz\",\n      \"integrity\": \"sha512-NOTREALFIXTURECACHE\"\n    },\n    \"node_modules/test-sketch\": {\n      \"version\": \"3.0.5\",\n      \"resolved\": \"https://registry.npmjs.org/test-sketch/-/test-sketch-3.0.5.tgz\",\n      \"integrity\": \"sha512-NOTREALFIXTURETEST\",\n      \"dev\": true,\n      \"license\": \"MIT\"\n    },\n    \"node_modules/paint-math\": {\n      \"version\": \"2.1.2\",\n      \"resolved\": \"https://registry.npmjs.org/paint-math/-/paint-math-2.1.2.tgz\",\n      \"integrity\": \"sha512-NOTREALFIXTUREMATH21\",\n      \"engines\": { \"node\": \">=18\" }\n    },\n    \"node_modules/pad-grid\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"https://registry.npmjs.org/pad-grid/-/pad-grid-1.0.0.tgz\",\n      \"integrity\": \"sha512-NOTREALFIXTUREPAD\"\n    },\n    \"node_modules/workshop-module\": { \"resolved\": \"packages/module\", \"link\": true },\n    \"packages/module\": {\n      \"name\": \"workshop-module\",\n      \"version\": \"0.1.0\",\n      \"dependencies\": { \"tile-stream\":\"1.0.0\" }\n    },\n    \"packages/module/node_modules/tile-stream\": {\n      \"version\":\"1.0.0\",\n      \"resolved\":\"https://registry.npmjs.org/tile-stream/-/tile-stream-1.0.0.tgz\",\n      \"integrity\":\"sha512-NOTREALFIXTURETILE10\",\n      \"os\":[\"linux\",\"win32\"]\n    }\n  }\n}\n","after":"{\n  \"name\": \"night-workshop\",\n  \"version\": \"0.9.0\",\n  \"lockfileVersion\": 3,\n  \"requires\": true,\n  \"packages\": {\n    \"\": {\n      \"name\": \"night-workshop\",\n      \"version\": \"0.9.0\",\n      \"dependencies\": {\n        \"@field/renderer\": \"^2.0.0\",\n        \"native-bridge\": \"^1.0.0\",\n        \"tiny-cache\": \"^1.2.0\",\n        \"test-sketch\": \"^3.0.0\",\n        \"workshop-module\": \"file:packages/module\"\n      },\n      \"workspaces\": [\"packages/*\"]\n    },\n    \"node_modules/@field/renderer\": {\n      \"version\": \"2.0.1\",\n      \"resolved\": \"https://registry.npmjs.org/@field/renderer/-/renderer-2.0.1.tgz\",\n      \"integrity\": \"sha512-NOTREALFIXTURERENDERER2\",\n      \"license\": \"MIT\",\n      \"dependencies\": { \"paint-math\": \"^2.2.0\", \"micro-color\": \"1.1.1\" }\n    },\n    \"node_modules/@field/renderer/node_modules/micro-color\": {\n      \"version\": \"1.1.1\",\n      \"resolved\": \"https://registry.npmjs.org/micro-color/-/micro-color-1.1.1.tgz\",\n      \"integrity\": \"sha512-NOTREALFIXTURECOLOR12\"\n    },\n    \"node_modules/tiny-cache\": {\n      \"version\": \"1.2.6\",\n      \"resolved\": \"https://mirror.invalid/tiny-cache-1.2.6.tgz\",\n      \"integrity\": \"sha512-NOTREALFIXTURECACHENEW\"\n    },\n    \"node_modules/test-sketch\": {\n      \"version\": \"3.0.5\",\n      \"resolved\": \"https://registry.npmjs.org/test-sketch/-/test-sketch-3.0.5.tgz\",\n      \"integrity\": \"sha512-NOTREALFIXTURETEST\",\n      \"license\": \"Apache-2.0\"\n    },\n    \"node_modules/paint-math\": {\n      \"version\": \"2.2.0\",\n      \"resolved\": \"https://registry.npmjs.org/paint-math/-/paint-math-2.2.0.tgz\",\n      \"integrity\": \"sha512-NOTREALFIXTUREMATH22\",\n      \"engines\": { \"node\": \">=20\" }\n    },\n    \"node_modules/pad-grid\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"https://registry.npmjs.org/pad-grid/-/pad-grid-1.0.0.tgz\",\n      \"integrity\": \"sha512-NOTREALFIXTUREPAD\"\n    },\n    \"node_modules/native-bridge\": {\n      \"version\": \"1.0.2\",\n      \"resolved\": \"https://registry.npmjs.org/native-bridge/-/native-bridge-1.0.2.tgz\",\n      \"integrity\": \"sha512-NOTREALFIXTURENATIVE\",\n      \"hasInstallScript\": true,\n      \"optional\": true,\n      \"cpu\": [\"x64\", \"arm64\"]\n    },\n    \"node_modules/workshop-module\": { \"resolved\": \"packages/module\", \"link\": true },\n    \"packages/module\": {\n      \"name\": \"workshop-module\",\n      \"version\": \"0.1.0\",\n      \"dependencies\": { \"tile-stream\":\"1.1.0\" }\n    },\n    \"packages/module/node_modules/tile-stream\": {\n      \"version\":\"1.1.0\",\n      \"resolved\":\"https://registry.npmjs.org/tile-stream/-/tile-stream-1.1.0.tgz\",\n      \"integrity\":\"sha512-NOTREALFIXTURETILE11\",\n      \"os\":[\"darwin\",\"linux\",\"win32\"]\n    }\n  }\n}\n"};</script>
+  <script>(() => {
+  'use strict';
+  const C=window.LockScope, example=window.LOCKSCOPE_EXAMPLES, $=id=>document.getElementById(id);
+  const I={
+    ru:{
+      offline:'ЛОКАЛЬНО',eyebrow:'ПРОВЕРКА ЗАВИСИМОСТЕЙ / 01',headline:'Что изменилось в lockfile?',
+      lede:'Сравни две версии npm lockfile. Отдели обычное обновление от смены источника, целостности и новых установочных скриптов.',
+      introPrivacy:'Файлы остаются на устройстве. Без аккаунта, API и отправки кода.',snapshots:'Два снимка',example:'Демо',clear:'Очистить',
+      before:'До',after:'После',beforeDesc:'Базовый снимок',afterDesc:'Новый снимок',none:'Не выбран файл',
+      selectFile:'Выбрать файл',paste:'Вставить JSON',pasteLabel:'Текст lockfile',applyPaste:'Принять текст',
+      compare:'Сравнить снимки',inputHelp:'package-lock.json или npm-shrinkwrap.json v2/v3 · до 8 МБ каждый · можно перетащить',
+      report:'Результат проверки',noResult:'Сначала загрузи два снимка и сравни их.',attention:'СТОИТ ПРОВЕРИТЬ',
+      attentionNote:'Сигналы из метаданных, не вердикт о безопасности.',changedLocations:'Места установки: A → B',
+      versions:'Изменения версий',addedRemoved:'Добавлено / удалено',metadata:'Метаданные',rootSpecs:'Спецификации корня',
+      workspaces:'Изменено workspace-записей',scopeNote:'Одна строка соответствует месту установки, локальной записи workspace или отдельной спецификации корня. Перемещения показаны как добавление и удаление.',
+      all:'Все',review:'Проверить',info:'Инфо',typeFilter:'Тип изменения',scopeFilter:'Область',search:'Поиск пакета…',
+      changes:'ИЗМЕНЕНИЯ',prev:'Назад',next:'Далее',chooseRow:'Выбери изменение, чтобы увидеть причину.',
+      export:'Забрать отчёт',exportNote:'Экспортирует весь отчёт. По умолчанию имена и пути скрыты. URL, значения integrity и исходные спецификации не экспортируются. Проверь отчёт перед отправкой.',
+      includeNames:'Включить имена и пути',footer:'Не сканирует CVE, не проверяет содержимое пакетов, не запускает npm.',
+      demoBadge:'ДЕМО · ВЫМЫШЛЕННЫЕ ДАННЫЕ',mixedBadge:'СМЕШАННЫЙ СНИМОК: ЕСТЬ ДЕМО',localBadge:'ЛОКАЛЬНЫЕ ФАЙЛЫ',
+      pastedName:'Вставленный JSON',reading:'Чтение…',ready:'Готов',locationShort:'мест',compared:'Сравнение готово. Никаких загрузок.',
+      demoReady:'Открыт вымышленный пример. Для своего проекта замени оба снимка.',
+      empty:'Нет изменений отслеживаемых полей.',noMatch:'По этому фильтру ничего не найдено.',
+      selectBoth:'Нужны два корректных снимка. Ничего не отправлялось.',
+      changedInput:'Снимок обновлён. Нажми «Сравнить снимки».',
+      invalidOne:'Снимок не принят:',needOne:'Выбери ровно один файл для этого поля.',
+      typeAll:'Все типы',scopeAll:'Все области',of:'из',rowCount:'строк',version:'Версия',
+      source:'Источник',integrity:'Integrity',script:'Скрипт установки',license:'Лицензия (метаданные)',flags:'Метки',present:'есть',absent:'нет',
+      yes:'да',no:'нет',packageName:'Имя в метаданных',engineNode:'Node engine',engineNpm:'npm engine',edgeCount:'Объявлено зависимостей',edgeDelta:'Изменённые спецификации записи',notApplicable:'—',notPresent:'Нет в этом снимке',scope:'Область',signalHeading:'ПОЧЕМУ ЭТО В СПИСКЕ',
+      detailNote:'Сверь изменение с исходным lockfile и задачей обновления. LockScope не подтверждает происхождение, лицензию, безопасность или корректность установки.',
+      rootDeclNote:'Это отдельная запись из корневых dependencies-полей. Она не доказывает, какое место установки фактически используется.',
+      exportsafe:'Отчёт подготовлен без имён и путей.',exportidentified:'Отчёт подготовлен с именами и путями. Проверь перед отправкой.',
+      exportWarn:'Имена пакетов и относительные пути могут быть конфиденциальны.',
+      goBack:'К списку ↑',declKindShort:'группа',declSpecShort:'спец.',kind:{
+        added:'Добавление',removed:'Удаление',version:'Версия',metadata:'Метаданные',declaration:'Спецификация'
+      },
+      areas:{'root-direct':'Прямой: корень','workspace-direct':'Прямой: workspace','workspace':'Запись workspace','workspace-link':'Ссылка workspace','other':'Транзитивное / прочее','root-declaration':'Спецификация корня'},
+      origins:{'npm-registry':'npm registry (HTTPS)','https-external':'Внешний HTTPS','http':'HTTP','git':'Git','local':'Локальный источник','workspace-link':'Ссылка workspace','absent':'Не указано','unknown':'Другой / неизвестно'},
+      decl:{dependencies:'Зависимость',devDependencies:'Для разработки',optionalDependencies:'Необязательная',peerDependencies:'Peer'},
+      flagNames:{dev:'dev',optional:'optional',devOptional:'devOptional',peer:'peer',inBundle:'bundle',link:'link',hasInstallScript:'install script',hasShrinkwrap:'shrinkwrap'},
+      delta:{major:'major',minor:'minor',patch:'patch',pre:'prerelease',build:'build',other:'версия изменена',same:'—'},
+      errors:{TOO_LARGE:'Файл больше 8 МБ.',READ_ERROR:'Не получилось прочитать файл.',INVALID_ENCODING:'Файл не является корректным UTF-8.',INVALID_JSON:'Некорректный JSON.',UNSUPPORTED_VERSION:'Поддерживаются только lockfileVersion 2 и 3.',NO_PACKAGES:'В lockfile нет объекта packages.',TOO_MANY_ENTRIES:'Больше 50 000 записей packages.',NO_ROOT:'Нет корневой записи packages[""]. Возможно, это скрытый lockfile из node_modules.',INVALID_DECLARATION:'Некорректное поле зависимостей.',INVALID_PATH:'Неподдерживаемый относительный путь записи packages.',INVALID_ENTRY:'Некорректные или неподдерживаемые метаданные записи.'},
+      signals:{
+        'location-added':['Новое место установки','В новом снимке появился этот путь. Это не обязательно новый уникальный пакет.'],
+        'location-removed':['Место установки удалено','Путь отсутствует в новом снимке; пакет мог остаться в другом месте.'],
+        'version-major':['Изменился major','Проверь совместимость и release notes. Номер версии не гарантирует характер изменений.'],
+        'version-minor':['Изменился minor','Сверь новый номер с ожидаемым обновлением.'],
+        'version-patch':['Изменился patch','Сверь новый номер с ожидаемым обновлением.'],
+        'version-pre':['Изменилась prerelease-метка','Версия может иметь другой порядок SemVer при той же основной тройке.'],
+        'version-build':['Изменилась build-метка','Приоритет SemVer не изменился.'],
+        'version-unknown':['Изменилась нечисловая / отсутствующая версия','Нельзя надёжно сравнить по SemVer: проверь исходный lockfile.'],
+        'version-downgrade':['Версия стала ниже','Убедись, что понижение было задумано.'],
+        'source-switch':['Изменился источник','Сменились категория/адрес источника либо resolved при той же версии. Точное значение здесь скрыто.'],
+        'source-changed':['Изменился resolved','Новый адрес при той же категории и происхождении; часто это обычное обновление версии.'],
+        'source-external':['Новый внешний/нестандартный источник','Проверь, разрешён ли такой источник. Зеркало, Git или локальный файл могут быть легитимны.'],
+        'credential-hint':['Признак данных доступа в источнике','Проверь resolved в собственном файле перед публикацией. Не экспортируется сам адрес.'],
+        'integrity-lost':['Integrity исчез','Раньше значение было, теперь его нет. Проверь причину изменения lockfile.'],
+        'integrity-added':['Integrity появился','Раньше поле отсутствовало. Значение не проверялось.'],
+        'integrity-same-version':['Integrity изменился при той же версии','Проверь происхождение артефакта и причину пересоздания lockfile. Это не доказательство подмены.'],
+        'integrity-changed':['Integrity изменился','При смене версии это может быть ожидаемо. Содержимое артефакта не проверялось.'],
+        'integrity-missing':['У новой registry-записи нет integrity','Поле отсутствует в снимке. Контроль содержимого не выполнялся.'],
+        'install-script-added':['Добавлен флаг установочного скрипта','Lockfile сообщает о lifecycle-скрипте. Его содержимое и поведение не проверены.'],
+        'install-script-removed':['Флаг установочного скрипта исчез','Это изменение метаданных, не доказательство отсутствия выполняемого кода.'],
+        'license-changed':['Метаданные лицензии изменились','Проверь полную лицензию пакета. LockScope не трактует лицензионные обязательства.'],
+        'engine-changed':['Требования к Node/npm изменились','Проверь версии в локальном окружении и CI.'],
+        'platform-changed':['Ограничения платформы изменились','Сверь поля os, cpu и libc для поддерживаемых платформ.'],
+        'flags-changed':['Изменились метки зависимости','Проверь dev, optional, peer или bundled-метки.'],
+        'link-changed':['Изменился признак link','Сверь переход между обычной записью и ссылкой workspace.'],
+        'shrinkwrap-changed':['Изменился hasShrinkwrap','Проверь способ фиксации вложенных зависимостей.'],
+        'deprecated-added':['Появилась отметка deprecated','Из пакета пришли метаданные об устаревании; сообщение скрыто.'],
+        'deprecated-changed':['Отметка deprecated изменилась','Сверь метаданные пакета.'],
+        'alias-changed':['Изменилось имя пакета в метаданных','Может быть изменением alias или явного поля name.'],
+        'edges-changed':['Изменились объявленные зависимости','Сменились поля dependencies/dev/optional/peer записи; разрешение полного графа не выполняется.'],
+        'scope-changed':['Изменилась область записи','Изменился тип root/workspace/прочей записи на основании установочного пути и деклараций.'],
+        'decl-kind':['Изменился тип спецификации','Зависимость могла перейти из dev в runtime или другую группу.'],
+        'decl-spec':['Изменилась спецификация корня','Сверь изменившийся диапазон или указатель. Сложные значения скрыты.'],
+        'decl-nonsemver':['Спецификация сложного вида','Точное значение скрыто, особенно для Git, file или нестандартных спецификаций.'],
+        'decl-added':['Корень объявляет новую зависимость','Проверь, зачем новая прямая спецификация нужна.'],
+        'decl-removed':['Корень больше не объявляет зависимость','Она может сохраниться в графе транзитивно.']
+      }
+    },
+    en:{
+      offline:'LOCAL ONLY',eyebrow:'DEPENDENCY REVIEW / 01',headline:'What changed in the lockfile?',
+      lede:'Compare two npm lockfile snapshots. Separate routine updates from source changes, integrity changes and new install-script flags.',
+      introPrivacy:'Files stay on your device. No account, API or code upload.',snapshots:'Two snapshots',example:'Demo',clear:'Clear',
+      before:'Before',after:'After',beforeDesc:'Base snapshot',afterDesc:'New snapshot',none:'No file selected',
+      selectFile:'Choose file',paste:'Paste JSON',pasteLabel:'Lockfile text',applyPaste:'Use text',
+      compare:'Compare snapshots',inputHelp:'package-lock.json or npm-shrinkwrap.json v2/v3 · up to 8 MB each · drag and drop',
+      report:'Review results',noResult:'Load two snapshots and compare them.',attention:'WORTH REVIEWING',
+      attentionNote:'Metadata signals, not a verdict about security.',changedLocations:'Install locations: A → B',
+      versions:'Version changes',addedRemoved:'Added / removed',metadata:'Metadata',rootSpecs:'Root declarations',
+      workspaces:'Changed workspace records',scopeNote:'A row is one install location, local workspace record or separate root declaration. Moves appear as an addition and removal.',
+      all:'All',review:'Review',info:'Info',typeFilter:'Change type',scopeFilter:'Scope',search:'Search packages…',
+      changes:'CHANGES',prev:'Previous',next:'Next',chooseRow:'Select a change to inspect its evidence.',
+      export:'Take the report',exportNote:'Exports the whole report. Names and paths are hidden by default. URLs, integrity values and raw specs are never exported. Review before sharing.',
+      includeNames:'Include names and paths',footer:'No CVE scanning, package-content verification or npm execution.',
+      demoBadge:'DEMO · SYNTHETIC DATA',mixedBadge:'MIXED SNAPSHOT: INCLUDES DEMO',localBadge:'LOCAL FILES',
+      pastedName:'Pasted JSON',reading:'Reading…',ready:'Ready',locationShort:'locations',compared:'Comparison ready. Nothing uploaded.',
+      demoReady:'A synthetic example is open. Replace both snapshots for your own project.',
+      empty:'No tracked fields changed.',noMatch:'No changes match this filter.',
+      selectBoth:'Two valid snapshots are required. Nothing has been uploaded.',
+      changedInput:'Snapshot updated. Select “Compare snapshots”.',
+      invalidOne:'Snapshot rejected:',needOne:'Choose exactly one file for this slot.',
+      typeAll:'All types',scopeAll:'All scopes',of:'of',rowCount:'rows',version:'Version',
+      source:'Source',integrity:'Integrity',script:'Install script',license:'License metadata',flags:'Flags',present:'present',absent:'absent',
+      yes:'yes',no:'no',packageName:'Package name metadata',engineNode:'Node engine',engineNpm:'npm engine',edgeCount:'Declared dependencies',edgeDelta:'Changed record declarations',notApplicable:'—',notPresent:'Not in this snapshot',scope:'Scope',signalHeading:'WHY IT IS LISTED',
+      detailNote:'Check the original lockfile and the intended update. LockScope does not verify provenance, license terms, security or the correctness of installation.',
+      rootDeclNote:'A separate record from the root declarations. It does not prove which install location is actually used.',
+      exportsafe:'Report prepared without package names and paths.',exportidentified:'Report prepared with names and paths. Review it before sharing.',
+      exportWarn:'Package names and relative paths can be confidential.',
+      goBack:'Back to list ↑',declKindShort:'type',declSpecShort:'spec',kind:{added:'Added',removed:'Removed',version:'Version',metadata:'Metadata',declaration:'Declaration'},
+      areas:{'root-direct':'Root direct','workspace-direct':'Workspace direct','workspace':'Workspace record','workspace-link':'Workspace link','other':'Transitive / other','root-declaration':'Root declaration'},
+      origins:{'npm-registry':'npm registry (HTTPS)','https-external':'External HTTPS','http':'HTTP','git':'Git','local':'Local source','workspace-link':'Workspace link','absent':'Not specified','unknown':'Other / unknown'},
+      decl:{dependencies:'Dependency',devDependencies:'Development',optionalDependencies:'Optional',peerDependencies:'Peer'},
+      flagNames:{dev:'dev',optional:'optional',devOptional:'devOptional',peer:'peer',inBundle:'bundle',link:'link',hasInstallScript:'install script',hasShrinkwrap:'shrinkwrap'},
+      delta:{major:'major',minor:'minor',patch:'patch',pre:'prerelease',build:'build',other:'version changed',same:'—'},
+      errors:{TOO_LARGE:'File exceeds 8 MB.',READ_ERROR:'The file could not be read.',INVALID_ENCODING:'The file is not valid UTF-8.',INVALID_JSON:'Invalid JSON.',UNSUPPORTED_VERSION:'Only lockfileVersion 2 and 3 are supported.',NO_PACKAGES:'The lockfile is missing its packages object.',TOO_MANY_ENTRIES:'More than 50,000 package records.',NO_ROOT:'Missing packages[""]. This may be a hidden lockfile from node_modules.',INVALID_DECLARATION:'Invalid dependency declaration.',INVALID_PATH:'Unsupported relative packages path.',INVALID_ENTRY:'Invalid or unsupported package metadata.'},
+      signals:{
+        'location-added':['New install location','This path is now in the snapshot. It need not be a new unique package.'],
+        'location-removed':['Install location removed','This path is absent, but the package may remain elsewhere.'],
+        'version-major':['Major number changed','Check compatibility and release notes. The number alone does not establish a breaking change.'],
+        'version-minor':['Minor number changed','Check that this matches the intended update.'],
+        'version-patch':['Patch number changed','Check that this matches the intended update.'],
+        'version-pre':['Prerelease marker changed','SemVer precedence can change without a different numeric triple.'],
+        'version-build':['Build marker changed','SemVer precedence is unchanged.'],
+        'version-unknown':['Unrecognized / missing version changed','SemVer comparison is not reliable. Check the original lockfile.'],
+        'version-downgrade':['Version decreased','Make sure the downgrade was intended.'],
+        'source-switch':['Source changed','Source class, origin, or same-version resolved value changed. The raw value is hidden.'],
+        'source-changed':['Resolved changed','A different address in the same source class and origin; often a routine version update.'],
+        'source-external':['New external/nonstandard source','Check whether this source is expected. Mirrors, Git and local files may be legitimate.'],
+        'credential-hint':['Possible access data in source','Inspect resolved in your own file before sharing. The address itself is not exported.'],
+        'integrity-lost':['Integrity removed','The field previously had a value but now does not. Review the reason for the lockfile change.'],
+        'integrity-added':['Integrity added','Previously absent. The value was not verified.'],
+        'integrity-same-version':['Integrity changed for same version','Check artifact provenance and why the lockfile was rebuilt. This is not proof of tampering.'],
+        'integrity-changed':['Integrity changed','This may be normal after a version update. Package content was not verified.'],
+        'integrity-missing':['New registry entry has no integrity','The field is absent. Package content has not been checked.'],
+        'install-script-added':['Install-script flag added','The lockfile declares a lifecycle script. Its contents and behavior were not examined.'],
+        'install-script-removed':['Install-script flag removed','Metadata change, not proof installation runs no code.'],
+        'license-changed':['License metadata changed','Check the full license of the package. This tool does not interpret legal obligations.'],
+        'engine-changed':['Node/npm requirements changed','Check your local and CI versions.'],
+        'platform-changed':['Platform restrictions changed','Review os, cpu and libc for supported platforms.'],
+        'flags-changed':['Dependency flags changed','Review dev, optional, peer and bundled flags.'],
+        'link-changed':['Link flag changed','Review the transition between a normal entry and workspace link.'],
+        'shrinkwrap-changed':['hasShrinkwrap changed','Review how nested dependencies are pinned.'],
+        'deprecated-added':['Deprecation marker added','The package metadata marks it deprecated; the message is hidden.'],
+        'deprecated-changed':['Deprecation metadata changed','Review the package metadata.'],
+        'alias-changed':['Package name metadata changed','This may reflect an alias or explicit name field.'],
+        'edges-changed':['Declared dependency edges changed','Entry dependencies/dev/optional/peer fields changed; no full graph resolution was performed.'],
+        'scope-changed':['Record scope changed','Root/workspace/other classification changed based on location and declarations.'],
+        'decl-kind':['Declaration type changed','A dependency may have moved from dev to runtime or another group.'],
+        'decl-spec':['Root specification changed','Review the changed range or pointer. Complex values are hidden.'],
+        'decl-nonsemver':['Complex declaration spec','The exact value is hidden, notably Git, file or other complex specs.'],
+        'decl-added':['Root declares a new dependency','Check why the new direct declaration is needed.'],
+        'decl-removed':['Root no longer declares a dependency','It may remain in the graph transitively.']
+      }
+    }
+  };
+  const PAGE=25;
+  const reviewCodes=new Set(['version-major','version-downgrade','version-unknown','source-switch','source-external','credential-hint','integrity-lost','integrity-same-version','integrity-missing','install-script-added','license-changed','engine-changed','platform-changed','link-changed','alias-changed','decl-kind','decl-nonsemver','decl-added','decl-removed','deprecated-added']);
+  const initialSlot=()=>({snapshot:null,kind:null,filename:null,error:null,reading:false,token:0});
+  let slots={before:initialSlot(),after:initialSlot()},lang='ru',report=null,severity='all',page=1,selected=null,inputMessage='inputHelp',messageSlot=null;
+  const t=()=>I[lang];
+  function node(tag,cls,text){const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=String(text);return x}
+  function replace(target,...children){target.replaceChildren(...children)}
+  function showMessage(key,slot=null){
+    inputMessage=key;messageSlot=slot;
+    const message=t()[key]||'';
+    const err=messageSlot&&slots[messageSlot].error;
+    $('inputState').textContent=err?t()[messageSlot]+': '+t().invalidOne+' '+(t().errors[err]||t().errors.READ_ERROR):message;
+    $('inputState').classList.toggle('error',!!err||key==='selectBoth'||key==='needOne');
+  }
+  function slotUI(slot){
+    const s=slots[slot],status=$(slot+'Status'),f=$(slot+'Filename');
+    let displayFilename=s.kind==='paste'?t().pastedName:s.filename||t().none;
+    f.textContent=displayFilename;f.title=displayFilename;
+    status.textContent=s.reading?t().reading:s.snapshot?t().ready+' · v'+s.snapshot.lockfileVersion+' · '+s.snapshot.locationCount+' '+t().locationShort:s.error?'!':'';
+    status.style.color=s.error?'var(--danger)':'';
+  }
+  function fillOptions(element,choices,selectedValue){
+    const options=Object.entries(choices).map(([v,label])=>{const o=node('option','',label);o.value=v;return o});
+    replace(element,...options);if(options.some(o=>o.value===selectedValue))element.value=selectedValue;
+  }
+  function renderLanguage(){
+    document.documentElement.lang=lang;
+    document.querySelectorAll('[data-i]').forEach(x=>{const key=x.dataset.i;if(typeof t()[key]==='string')x.textContent=t()[key]});
+    for(const l of ['ru','en']){const b=$(l==='ru'?'langRu':'langEn');b.classList.toggle('active',lang===l);b.setAttribute('aria-pressed',String(lang===l))}
+    const f=$('search');f.placeholder=t().search;f.setAttribute('aria-label',t().search);
+    $('rows').setAttribute('aria-label',t().changes);
+    fillOptions($('typeFilter'),{all:t().typeAll,...t().kind},$('typeFilter').value||'all');
+    fillOptions($('scopeFilter'),{all:t().scopeAll,...t().areas},$('scopeFilter').value||'all');
+    for(const slot of ['before','after'])slotUI(slot);
+    $('severityTabs')?.setAttribute('aria-label',t().attention);
+    setText('exportState',$('includeNames').checked?t().exportWarn:'');
+    showMessage(inputMessage,messageSlot);
+    renderReport();
+  }
+  function hideReport(){
+    report=null;selected=null;page=1;severity='all';
+    $('includeNames').checked=false;$('exportState').textContent='';
+    renderReport();
+  }
+  function beginInput(slot,name,kind){
+    const s=slots[slot];s.token++;s.filename=name;s.kind=kind;s.error=null;s.snapshot=null;s.reading=true;
+    hideReport();slotUI(slot);showMessage('inputHelp');return s.token;
+  }
+  function completeInput(slot,token,text){
+    const s=slots[slot];if(s.token!==token)return;
+    try{s.snapshot=C.parseLock(text);s.error=null;showMessage('changedInput')}
+    catch(e){s.snapshot=null;s.error=e?.code??'READ_ERROR';showMessage('invalidOne',slot)}
+    s.reading=false;slotUI(slot);
+  }
+  async function loadFile(slot,file){
+    const token=beginInput(slot,file.name,'file');
+    try{
+      if(file.size>C.MAX_BYTES){const e=new Error('TOO_LARGE');e.code='TOO_LARGE';throw e}
+      const fileBytes=await file.arrayBuffer();let content;try{content=new TextDecoder('utf-8',{fatal:true}).decode(fileBytes)}catch{const e=new Error('INVALID_ENCODING');e.code='INVALID_ENCODING';throw e}
+      completeInput(slot,token,content);
+    }catch(e){if(slots[slot].token===token){slots[slot].error=e?.code??'READ_ERROR';slots[slot].reading=false;slotUI(slot);showMessage('invalidOne',slot)}}
+  }
+  function reset(){
+    for(const slot of ['before','after']){
+      const token=slots[slot].token+1;slots[slot]=initialSlot();slots[slot].token=token;
+      $(slot+'File').value='';$(slot+'Paste').value='';$(slot+'PasteBox').hidden=true;$(slot+'PasteToggle').setAttribute('aria-expanded','false');
+      slotUI(slot);
+    }
+    $('search').value='';$('typeFilter').value='all';$('scopeFilter').value='all';
+    hideReport();showMessage('inputHelp');
+  }
+  function loadDemo(){
+    reset();
+    for(const slot of ['before','after']){
+      const s=slots[slot];s.snapshot=C.parseLock(example[slot]);s.kind='demo';s.filename='demo-'+slot+'.json';slotUI(slot);
+    }
+    compare(true);
+  }
+  function compare(demo=false){
+    if(!slots.before.snapshot||!slots.after.snapshot){showMessage('selectBoth');return}
+    report=C.compareLocks(slots.before.snapshot,slots.after.snapshot);page=1;severity='all';selected=null;
+    $('search').value='';$('typeFilter').value='all';$('scopeFilter').value='all';$('includeNames').checked=false;$('exportState').textContent='';
+    selected=report.rows[0]?.id??null;
+    showMessage(demo?'demoReady':'compared');renderReport();
+  }
+  function setText(id,val){$(id).textContent=String(val)}
+  function matches(){
+    const q=$('search').value.toLocaleLowerCase().trim(),type=$('typeFilter').value,scope=$('scopeFilter').value;
+    return report.rows.filter(r=>(severity==='all'||r.severity===severity)&&(type==='all'||r.type===type)&&(scope==='all'||r.scope===scope)&&
+      (!q||[r.name,r.location??'',Array.isArray(r.before)?'':r.before?.version??'',Array.isArray(r.after)?'':r.after?.version??''].join(' ').toLocaleLowerCase().includes(q)));
+  }
+  function rowValue(r){
+    if(r.type==='declaration'){
+      const change=r.codes.includes('decl-kind')?t().declKindShort:r.codes.includes('decl-added')?'+':r.codes.includes('decl-removed')?'−':t().declSpecShort;
+      return change;
+    }
+    const v=s=>s?.version==='[non-semver]'?'[…]':s?.version;
+    if(r.type==='added')return '+ '+v(r.after);
+    if(r.type==='removed')return '− '+v(r.before);
+    if(r.type==='version')return v(r.before)+' → '+v(r.after);
+    return t().kind.metadata;
+  }
+  function renderRow(r){
+    const b=node('button','change-row'+(selected===r.id?' selected':''));b.type='button';b.dataset.rowId=r.id;b.setAttribute('aria-expanded',String(selected===r.id));b.setAttribute('aria-controls','detail');
+    b.append(node('span','change-dot '+r.severity));
+    const copy=node('span','change-copy'), title=node('span','change-title',r.name);
+    copy.append(title);
+    const sub=node('span','change-subtitle');sub.append(node('span','',t().areas[r.scope]),node('span','',t().kind[r.type]));copy.append(sub);b.append(copy);
+    b.append(node('span','change-value '+r.severity,rowValue(r)));
+    b.addEventListener('click',()=>{
+      selected=r.id;
+      for(const rowButton of $('rows').querySelectorAll('button[data-row-id]')){
+        const active=rowButton.dataset.rowId===selected;rowButton.classList.toggle('selected',active);rowButton.setAttribute('aria-expanded',String(active));
+      }
+      renderDetails(r);
+      if(window.matchMedia('(max-width:660px)').matches)$('detail').scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    });
+    return b;
+  }
+  function renderRows(){
+    if(!report)return;
+    const list=matches(),pages=Math.max(1,Math.ceil(list.length/PAGE));page=Math.min(pages,Math.max(1,page));
+    const visible=list.slice((page-1)*PAGE,page*PAGE);
+    if(!visible.some(r=>r.id===selected))selected=visible[0]?.id??null;
+    setText('matchCount',list.length+' '+t().of+' '+report.rows.length);setText('pageState',page+' / '+pages);
+    $('prevPage').disabled=page===1;$('nextPage').disabled=page===pages;
+    replace($('rows'),...(visible.length?visible.map(renderRow):[node('p','empty-rows',report.rows.length?t().noMatch:t().empty)]));
+    for(const b of document.querySelectorAll('[data-severity]')){const active=b.dataset.severity===severity;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active))}
+    renderDetails(visible.find(r=>r.id===selected));
+  }
+  function field(dl,label,value){dl.append(node('dt','',label),node('dd','',value))}
+  function renderSide(side,label,row){
+    const box=node('div','diff-side');box.append(node('h4','',label));
+    if(!side){box.append(node('p','detail-note',t().notPresent));return box;}
+    const dl=node('dl');
+    if(Array.isArray(side)){for(const p of side)field(dl,t().decl[p.kind],p.spec==='[non-semver]'?'[…]':p.spec);}
+    else{
+      box.append(node('p','diff-version',side.version==='[non-semver]'?'[…]':side.version));
+      field(dl,t().source,t().origins[side.source]??t().notApplicable);field(dl,t().integrity,t()[side.integrity]);
+      field(dl,t().script,side.script?t().yes:t().no);
+      const measuredLicense=side.licenseValue==='[complex metadata]'?'[…]':side.licenseValue;
+      field(dl,t().license,measuredLicense??t()[side.license]);
+      const shown=v=>v==null?t().notApplicable:v==='[non-semver]'||v==='[complex metadata]'?'[…]':v;
+      if(row.codes.includes('alias-changed'))field(dl,t().packageName,shown(side.packageName));
+      if(row.codes.includes('engine-changed')||side.engines.node!==null||side.engines.npm!==null){
+        field(dl,t().engineNode,shown(side.engines.node));field(dl,t().engineNpm,shown(side.engines.npm));
+      }
+      for(const k of ['os','cpu','libc'])if(row.codes.includes('platform-changed')||side.platform[k].length)
+        field(dl,k,side.platform[k].length?side.platform[k].map(shown).join(', '):t().notApplicable);
+      const nEdges=Object.values(side.edgeCounts).reduce((a,b)=>a+b,0);
+      if(row.codes.includes('edges-changed')||nEdges>0)field(dl,t().edgeCount,nEdges);
+      field(dl,t().flags,side.flags.length?side.flags.map(x=>t().flagNames[x]).join(', '):t().notApplicable);
+    }
+    box.append(dl);return box;
+  }
+  function backToRow(){
+    const b=[...$('rows').querySelectorAll('button[data-row-id]')].find(x=>x.dataset.rowId===selected);
+    if(b){b.scrollIntoView({block:'center',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});b.focus({preventScroll:true})}
+  }
+  function renderDetails(r){
+    const d=$('detail');if(!r){
+      const empty=node('div','detail-empty');empty.append(node('span','','↖'),node('p','',t().chooseRow));replace(d,empty);return
+    }
+    const top=node('div','detail-top');
+    let kicker=t().kind[r.type]+' / '+t().areas[r.scope];
+    if(r.type==='version')kicker+=' · '+t().delta[r.delta.kind]+(r.delta.direction==='up'?' ↑':r.delta.direction==='down'?' ↓':'');
+    top.append(node('span','detail-kicker',kicker),node('span','detail-sev '+r.severity,t()[r.severity]));
+    const title=node('h3','detail-title',r.name),loc=node('p','detail-loc',r.location||t().areas[r.scope]);
+    const diff=node('div','diff-table');diff.append(renderSide(r.before,'A · '+t().before,r),renderSide(r.after,'B · '+t().after,r));
+    const head=node('p','signal-heading',t().signalHeading),signals=node('div','signals');
+    for(const code of r.codes){
+      const s=node('div','signal'+(reviewCodes.has(code)?' review':'')),dot=node('span'),txt=node('div');
+      const [h,p]=t().signals[code]??[code,''];txt.append(node('b','',h),node('p','',p));s.append(dot,txt);signals.append(s);
+    }
+    const footer=node('p','detail-note',r.type==='declaration'?t().rootDeclNote:t().detailNote);
+    const back=node('button','btn quiet back-row',t().goBack);back.type='button';back.addEventListener('click',backToRow);
+    const children=[top,title,loc,diff,head,signals];
+    if(r.edgeChanges?.count){
+      const h=node('p','signal-heading',t().edgeDelta+' · '+r.edgeChanges.items.length+' '+t().of+' '+r.edgeChanges.count);
+      const list=node('ul','edge-change-list');
+      for(const edge of r.edgeChanges.items){
+        const li=node('li');li.append(node('span','',edge.change==='added'?'+':edge.change==='removed'?'−':'~'),node('span','',edge.name),node('span','',t().decl[edge.kind]));list.append(li);
+      }
+      children.push(h,list);
+    }
+    replace(d,...children,footer,back);
+  }
+  function renderReport(){
+    $('noResult').hidden=!!report;$('reportBody').hidden=!report;
+    if(!report){$('reportBadge').hidden=true;return}
+    $('reportBadge').hidden=false;
+    const kinds=[slots.before.kind,slots.after.kind];
+    setText('reportBadge',kinds.every(x=>x==='demo')?t().demoBadge:kinds.includes('demo')?t().mixedBadge:t().localBadge);
+    const s=report.summary;setText('reviewCount',s.review);setText('allCount',t().of+' '+s.rows);
+    $('meterFill').style.width=(s.rows?100*s.review/s.rows:0)+'%';
+    setText('locationCount',report.before.locations+' → '+report.after.locations);
+    setText('versionCount',s.version);setText('addedRemovedCount','+'+s.added+' / −'+s.removed);
+    setText('metaCount',s.metadata);setText('declCount',s.declaration);setText('workCount',s.workspaceRecords);
+    setText('allFilterCount',s.rows);setText('reviewFilterCount',s.review);setText('infoFilterCount',s.info);
+    renderRows();
+  }
+  function download(ext){
+    if(!report)return;
+    const include=$('includeNames').checked;
+    const payload=ext==='json'?JSON.stringify(C.exportReport(report,include),null,2):C.exportMarkdown(report,include);
+    const url=URL.createObjectURL(new Blob([payload+'\n'],{type:ext==='json'?'application/json':'text/markdown;charset=utf-8'}));
+    const a=node('a');a.href=url;a.download='lockscope-report.'+ext;document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1200);
+    setText('exportState',include?t().exportidentified:t().exportsafe);
+  }
+  for(const slot of ['before','after']){
+    $(slot+'File').addEventListener('change',e=>{const file=e.target.files[0];if(file)loadFile(slot,file);e.target.value=''});
+    const drop=$(slot+'Drop');
+    drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('dragging')});
+    drop.addEventListener('dragleave',()=>drop.classList.remove('dragging'));
+    drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('dragging');const files=e.dataTransfer?.files??[];if(files.length!==1){showMessage('needOne');return}loadFile(slot,files[0])});
+    $(slot+'PasteToggle').addEventListener('click',()=>{const box=$(slot+'PasteBox');box.hidden=!box.hidden;$(slot+'PasteToggle').setAttribute('aria-expanded',String(!box.hidden));if(!box.hidden)$(slot+'Paste').focus()});
+    $(slot+'Apply').addEventListener('click',()=>{const box=$(slot+'PasteBox'),area=$(slot+'Paste');const token=beginInput(slot,null,'paste');completeInput(slot,token,area.value);if(slots[slot].snapshot){area.value='';box.hidden=true;$(slot+'PasteToggle').setAttribute('aria-expanded','false');$(slot+'PasteToggle').focus()}});
+  }
+  // Prevent a stray file drop outside the intended slot from navigating away.
+  document.addEventListener('dragover',e=>e.preventDefault());
+  document.addEventListener('drop',e=>e.preventDefault());
+  $('loadExample').addEventListener('click',loadDemo);
+  $('clear').addEventListener('click',reset);
+  $('compare').addEventListener('click',()=>compare());
+  $('langRu').addEventListener('click',()=>{lang='ru';renderLanguage()});
+  $('langEn').addEventListener('click',()=>{lang='en';renderLanguage()});
+  document.querySelectorAll('[data-severity]').forEach(btn=>btn.addEventListener('click',()=>{severity=btn.dataset.severity;page=1;renderRows()}));
+  for(const id of ['search','typeFilter','scopeFilter'])$(id).addEventListener(id==='search'?'input':'change',()=>{page=1;renderRows()});
+  $('prevPage').addEventListener('click',()=>{page--;renderRows()});
+  $('nextPage').addEventListener('click',()=>{page++;renderRows()});
+  $('jsonExport').addEventListener('click',()=>download('json'));
+  $('mdExport').addEventListener('click',()=>download('md'));
+  $('includeNames').addEventListener('change',()=>setText('exportState',$('includeNames').checked?t().exportWarn:''));
+  renderLanguage();loadDemo();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+name: LockScope tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # verified v7.0.1
+        with:
+          persist-credentials: false
+      - name: Built-in Node tests
+        run: node --test test/core.test.js test/cli.test.js
+      - name: Rebuild portable app
+        run: node build.mjs
+      - name: Verify checked-in output
+        run: git diff --exit-code -- dist/LockScope.html

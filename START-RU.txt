@@ -1,0 +1,14 @@
+LOCKSCOPE 1.0
+
+1. Распакуй весь архив.
+2. Открой dist/LockScope.html двойным нажатием или в Chrome/Edge.
+3. Демо вымышленное — замени оба файла своими до сравнения.
+4. В браузерной версии Node.js и интернет не нужны.
+
+Версия с командной строкой:
+  node bin/lockscope.cjs examples/before.json examples/after.json
+
+Тесты:
+  node --test test/core.test.js test/cli.test.js
+
+Подробная инструкция: README.ru.md.

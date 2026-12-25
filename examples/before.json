@@ -1,0 +1,73 @@
+{
+  "name": "night-workshop",
+  "version": "0.8.0",
+  "lockfileVersion": 3,
+  "requires": true,
+  "packages": {
+    "": {
+      "name": "night-workshop",
+      "version": "0.8.0",
+      "dependencies": {
+        "@field/renderer": "^1.4.0",
+        "legacy-translator": "0.9.9",
+        "tiny-cache": "^1.2.0",
+        "workshop-module": "file:packages/module"
+      },
+      "devDependencies": { "test-sketch": "^3.0.0" },
+      "workspaces": ["packages/*"]
+    },
+    "node_modules/@field/renderer": {
+      "version": "1.4.3",
+      "resolved": "https://registry.npmjs.org/@field/renderer/-/renderer-1.4.3.tgz",
+      "integrity": "sha512-NOTREALFIXTURERENDERER1",
+      "license": "MIT",
+      "dependencies": { "paint-math": "^2.1.0", "micro-color": "1.1.0" }
+    },
+    "node_modules/@field/renderer/node_modules/micro-color": {
+      "version": "1.1.0",
+      "resolved": "https://registry.npmjs.org/micro-color/-/micro-color-1.1.0.tgz",
+      "integrity": "sha512-NOTREALFIXTURECOLOR11"
+    },
+    "node_modules/legacy-translator": {
+      "version": "0.9.9",
+      "resolved": "https://registry.npmjs.org/legacy-translator/-/legacy-translator-0.9.9.tgz",
+      "integrity": "sha512-NOTREALFIXTURELEGACY",
+      "license": "MIT"
+    },
+    "node_modules/tiny-cache": {
+      "version": "1.2.6",
+      "resolved": "https://registry.npmjs.org/tiny-cache/-/tiny-cache-1.2.6.tgz",
+      "integrity": "sha512-NOTREALFIXTURECACHE"
+    },
+    "node_modules/test-sketch": {
+      "version": "3.0.5",
+      "resolved": "https://registry.npmjs.org/test-sketch/-/test-sketch-3.0.5.tgz",
+      "integrity": "sha512-NOTREALFIXTURETEST",
+      "dev": true,
+      "license": "MIT"
+    },
+    "node_modules/paint-math": {
+      "version": "2.1.2",
+      "resolved": "https://registry.npmjs.org/paint-math/-/paint-math-2.1.2.tgz",
+      "integrity": "sha512-NOTREALFIXTUREMATH21",
+      "engines": { "node": ">=18" }
+    },
+    "node_modules/pad-grid": {
+      "version": "1.0.0",
+      "resolved": "https://registry.npmjs.org/pad-grid/-/pad-grid-1.0.0.tgz",
+      "integrity": "sha512-NOTREALFIXTUREPAD"
+    },
+    "node_modules/workshop-module": { "resolved": "packages/module", "link": true },
+    "packages/module": {
+      "name": "workshop-module",
+      "version": "0.1.0",
+      "dependencies": { "tile-stream":"1.0.0" }
+    },
+    "packages/module/node_modules/tile-stream": {
+      "version":"1.0.0",
+      "resolved":"https://registry.npmjs.org/tile-stream/-/tile-stream-1.0.0.tgz",
+      "integrity":"sha512-NOTREALFIXTURETILE10",
+      "os":["linux","win32"]
+    }
+  }
+}
