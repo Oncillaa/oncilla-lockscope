@@ -1,3 +1,5 @@
+![LockScope · ONCILLA Night Lab](docs/brand/cover.jpg)
+
 # LockScope
 
 **Two npm lockfiles. One clear review.**
